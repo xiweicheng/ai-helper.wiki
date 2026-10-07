@@ -4,6 +4,7 @@
 
 - [🏠 首页 Home](Home)
 - [🚀 快速开始 Quick Start](Quick-Start)
+- [🎬 实战案例 Showcase](Showcase)
 - [✨ 核心功能 Core Features](Core-Features)
 - [🧰 内建工具 Built-in Tools](Built-in-Tools)
 - [🏗️ 架构与技术栈 Architecture](Architecture)
@@ -13,4 +14,4 @@
 
 ---
 
-**English Wiki**: [Home](Home-EN) · [Quick Start](Quick-Start-EN) · [Core Features](Core-Features-EN) · [Built-in Tools](Built-in-Tools-EN) · [Architecture](Architecture-EN) · [Agent Service](Agent-Service-EN) · [Configuration](Configuration-EN) · [FAQ](FAQ-EN)
+**English Wiki**: [Home](Home-EN) · [Quick Start](Quick-Start-EN) · [Showcase](Showcase-EN) · [Core Features](Core-Features-EN) · [Built-in Tools](Built-in-Tools-EN) · [Architecture](Architecture-EN) · [Agent Service](Agent-Service-EN) · [Configuration](Configuration-EN) · [FAQ](FAQ-EN)
