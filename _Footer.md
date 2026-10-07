@@ -1,0 +1,1 @@
+AI Helper · MIT License · [项目主页](https://github.com/xiweicheng/ai-helper) · [在线文档](https://xiweicheng.github.io/ai-helper/) · [问题反馈](https://github.com/xiweicheng/ai-helper/issues) · [讨论组](https://github.com/xiweicheng/ai-helper/discussions)
