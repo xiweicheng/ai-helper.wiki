@@ -1,1 +1,4 @@
-AI Helper · MIT License · [项目主页](https://github.com/xiweicheng/ai-helper) · [在线文档](https://xiweicheng.github.io/ai-helper/) · [问题反馈](https://github.com/xiweicheng/ai-helper/issues) · [讨论组](https://github.com/xiweicheng/ai-helper/discussions)
+---
+**🌐 English Wiki**: [Home](Home-EN) · [Quick Start](Quick-Start-EN) · [Core Features](Core-Features-EN) · [Built-in Tools](Built-in-Tools-EN) · [Architecture](Architecture-EN) · [Agent Service](Agent-Service-EN) · [Configuration](Configuration-EN) · [FAQ](FAQ-EN)
+
+© AI Helper · [GitHub](https://github.com/xiweicheng/ai-helper) · [Discussions](https://github.com/xiweicheng/ai-helper/discussions) · [Issues](https://github.com/xiweicheng/ai-helper/issues) · MIT License
