@@ -1,0 +1,382 @@
+> **🌐 Language / 语言**: [中文](Core-Features) · **English**
+
+# Core Features
+
+AI Helper provides **30 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
+
+> ← Back to [Wiki Home](Home-EN) · Related: [Built-in Tools Reference](Built-in-Tools-EN) · [Architecture Overview](Architecture-EN)
+
+---
+
+## 1. Multimodal Input
+
+### 1.1 Image Recognition Input
+
+Attach images to a conversation and use a Vision API (OpenAI-compatible) for multimodal understanding and Q&A:
+
+- **Image compression**: large images are automatically compressed (longest edge 1024px + JPEG 65%) to reduce token consumption
+- **Independent API config**: a separate API Base / API Key / model can be configured for image recognition
+- **Global switch**: image input can be enabled / disabled at any time
+- **Multiple images**: attach several images at once for comparative analysis
+
+### 1.2 File Upload Q&A
+
+Upload files directly in the browser and extract their content — **no Agent service required**:
+
+| Format | Extraction engine | Notes |
+| --- | --- | --- |
+| PDF | PDF.js (pdfjs-dist) | Full text extraction, multi-page support |
+| Word (.docx) | mammoth.js | Rich text to plain text |
+| Excel (.xlsx/.xls) | SheetJS (xlsx) | Multi-sheet CSV export |
+| Plain text | FileReader API | Auto-detects 50+ extensions |
+
+- **Agent-first upload**: when connected to an Agent, files are uploaded to the working directory so the LLM can operate on the original files directly
+- **Browser fallback**: automatically falls back to browser-side extraction when the Agent is unavailable
+- **File preview bar**: shows file name, size, extraction status, and supports deletion
+
+### 1.3 Image Annotation Editor
+
+A complete built-in image annotation capability — edit images in the preview before sending:
+
+- **6 annotation tools**: brush (B), rectangle (R), ellipse (E), arrow (A), line (L), eraser
+- Adjustable **color / thickness / opacity**
+- **Undo support** (up to 20 steps, `Ctrl+Z`)
+- **Keyboard shortcuts**: `Enter` to confirm, `Esc` to cancel
+- **Auto-update after editing**: annotations immediately update the attachment list
+
+---
+
+## 2. Reasoning & Quality
+
+### 2.1 ReAct Reasoning Loop
+
+The project uses the **ReAct (Reasoning + Acting)** pattern as its core reasoning engine:
+
+1. **Dynamic MCP tool injection**: pulls the latest MCP tool list from the Agent before each reasoning round
+2. **Tool pre-selection**: before calling the main model, a lightweight API call decides which tools are needed, reducing 40+ built-in tools to 5–10 relevant ones and greatly cutting token consumption (simple questions can skip the loop and answer directly)
+3. **Reasoning loop**: LLM thinks → decides to call a tool → executes the tool → feeds back the result → continues reasoning
+4. **Token budget management**: dynamically computes the available budget (80%) from the model's context window, truncates by token count, and preserves `tool_calls` / `tool` message pairing integrity
+5. **Context pressure monitoring**: three-level monitoring (safe / warning / critical) that automatically triggers summary compression
+6. **Smart context compression**: auto-generates summaries of long quoted content so it doesn't permanently occupy the context
+7. **Tool result caching**: parallel tool results are cached automatically (up to 30 entries)
+8. **Parallel tool execution**: tools marked as parallel in the same round run concurrently via `Promise.all`
+9. **Task decomposition**: `plan_task` supports sequential, parallel, and conditional execution strategies; failed subtasks support retry / rollback / continue
+10. **Subtask dispatch**: `dispatch_task` delegates subtasks to other Agents for parallel execution
+11. **Streaming responses**: OpenAI streaming supported, with configurable per-character delay (typewriter effect)
+12. **Clarification mechanism**: shows a clarification dialog when information is incomplete, auto-pauses the loop timer, and supports recommended options
+13. **Multi-level timeouts**: API timeout / tool timeout / overall loop timeout are all independently configurable
+14. **Cancellation control**: the user can cancel the reasoning loop at any time, isolated per session
+15. **SW restart recovery**: a Keepalive port monitors Service Worker silent restarts and automatically notifies the Side Panel to recover
+16. **Checkpoint**: auto-saved after each reasoning round, supporting resume after interruption
+
+### 2.2 Reflection System (Multi-level Quality Assurance)
+
+| Level | Description | Trigger condition |
+| --- | --- | --- |
+| **Tool-level reflection** | Quickly evaluates whether a tool result is useful after execution | Tool returns error / empty result / oversized result (>50000 chars) / 3 consecutive failures |
+| **Subtask reflection** | Evaluates subtask result completeness and relevance | Only for subtasks marked as complex (configurable) |
+| **Post reflection** | 7-dimension quality scoring of the final answer | Runs automatically after each reasoning round |
+
+Post-reflection scoring dimensions: **completeness, accuracy, relevance, tool usage, clarity, safety, efficiency**.
+Based on the score threshold it automatically decides: pass (≥7), revise (5–7), or re-run (<5).
+
+### 2.3 Context Compression & Token Budget Management
+
+- **Adaptive token estimation**: Chinese ~1.5 chars/token, English ~4 chars/token
+- **Automatic context window detection**: inferred from the model name (custom mapping supported)
+- **Message budget = context window − system prompt − tool definitions − output reserve**
+- **Three-level context pressure monitoring**: safe / warning / critical
+- **Message summarization**: auto-summarizes early messages when pressure reaches critical
+- **Citation compression**: long quotes / selected content auto-compressed into summaries
+- **Token-level truncation**: 70% head + 30% tail + truncation marker
+- **Streaming output config**: configurable per-character render delay (0 = instant)
+
+### 2.4 Incremental Context Summarization
+
+When the conversation context exceeds the budget, old tool-call rounds are automatically summarized:
+
+- **Round extraction**: auto-detects complete tool-call rounds (assistant tool_calls + all tool results)
+- **LLM summary generation**: calls a lightweight API to condense each tool-call round into a one-sentence summary
+- **Fallback strategy**: if the summary request fails, falls back to deleting old messages directly
+- **Batch processing**: multiple rounds can be processed in one token-overrun cycle
+
+### 2.5 Quality Assessment Display
+
+Visualization of post-reflection results:
+
+- **Overall score**: 0–10, color-coded (green / yellow / red) + emoji
+- **7-dimension radar**: an individual progress bar per dimension
+- **Issues found**: specific problems and improvement suggestions
+- **Evaluation process**: rounds, decisions, and reasoning details
+
+---
+
+## 3. Multi-Assistant & Collaboration
+
+### 3.1 Multi-Assistant Management (Agent System)
+
+Create and manage multiple custom AI assistants, each with its own system prompt and tool permissions:
+
+- **Built-in templates**: default assistant, code review expert, web automation assistant, data analyst, document writer
+- **Custom Agents**: create dedicated assistants with icon, name, system prompt, model, temperature, and tool permissions
+- **Agent selector**: quick switch at the top of the side panel, plus `@AgentName` quick switching
+- **Tool filtering**: each assistant can have its own toolset to avoid context bloat
+- **Subtask dispatch**: `dispatch_task` supports parallel dispatch; sub-Agents execute independently and return results
+- **Agent persistence**: based on `chrome.storage.local`, survives restarts
+
+### 3.2 Skill System
+
+Two types of skills cover both deterministic automation and AI-driven invocation:
+
+- **Workflow Skill**: deterministic workflows defined in JSON/YAML, with parameter validation and execution-result display
+- **Agent Skill**: AI capability extensions based on `SKILL.md`, invoked autonomously by the AI in conversation
+- **Built-in skill**: the `skill-creator` meta-skill can create new skills from a conversation
+- **Quick selector**: a "Skills" tab in the input dropdown for fast search and selection
+- **Import methods**: JSON files, direct Markdown authoring, Zip packages (with resources), and URL downloads
+- **Skill editor**: visual editing of `SKILL.md` content with description, version, and resource management
+- **Global switch**: enable / disable all Skills with one click in the options page toolbox
+
+### 3.3 MCP Protocol Extension
+
+Supports the **Model Context Protocol (MCP)** to dynamically extend third-party tool capabilities:
+
+- **Dynamic MCP tool injection**: pulls the latest MCP tool list from the Agent before each reasoning round and injects it
+- **MCP Client**: JSON-RPC 2.0 communication over stdio transport
+- **MCP Server management**: visually configure, connect, and disconnect in the options page "Toolbox"
+- **Environment variable support**: each MCP Server can have its own env vars, with password inputs for sensitive values
+- **Multiple Server support**: connect several MCP Servers at once; tools merge automatically and are grouped by Server
+- **Global switch**: enable / disable all MCP services with one click
+- **Quick selector**: an "MCP" tab in the input dropdown to quickly pick a specific MCP service
+
+### 3.4 Long-Term Memory System
+
+AI Helper has long-term memory that stores and retrieves user information across sessions:
+
+- **Memory storage**: the AI auto-detects important information in conversation (preferences, knowledge, decisions) and proactively calls `agent_memory` to store it
+- **Memory types**: fact memories and conversation summaries
+- **Smart retrieval**: search historical memories by keyword, tag, and type
+- **Memory management**: auto-review memory quality (review), merge duplicates (compact), and prune low-value entries
+- **Tag categories**: preferences, knowledge, decisions, custom
+- **Importance scoring**: 1–10, helping the memory system prioritize
+- **Auto-archiving**: max 50 facts and 20 summaries; overflow is auto-compressed and cleaned
+
+---
+
+## 4. Sessions & Panels
+
+### 4.1 Multi-Session Management
+
+- **Tab switching**: horizontal tab bar that auto-restores message history, model, tools, and temperature config
+- **Session creation**: one-click create with auto-generated title (from the first user message)
+- **Rename / delete**: via the right-click menu
+- **Archive / restore**: up to 20 archives kept and restorable at any time
+- **Cross-session message delivery**: background tasks append results to the original session when done
+- **Persistent storage**: based on IndexedDB, auto-migrated from legacy `chrome.storage.local`
+- **Export / import**: batch-select sessions and export as `.aihelper.json`
+
+### 4.2 Session Export / Import
+
+- **Batch export**: select multiple sessions in a dialog, with select-all / invert / current-only options
+- **Export format**: `.aihelper.json`, including full message history, execution logs, reflection scores, HTML content, and Agent config
+- **Import compatibility**: supports the new `.aihelper.json` format and the legacy message-array format
+- **Smart file names**: single sessions use the session name; multiple sessions use count + timestamp
+
+### 4.3 Side Panel Chat Panel
+
+- **Natural-language chat**: OpenAI-compatible API, DeepSeek V4 Pro by default
+- **Model switching**: built-in DeepSeek series, with custom model add/remove and context-window mapping
+- **Temperature control**: 4 presets (0.2 / 0.45 / 0.65 / 0.9) plus continuous fine-tuning
+- **Memory limit**: configurable number of history messages sent to the LLM
+- **Isolated chat**: a "don't reference prior context" mode
+- **Text-selection Q&A**: selecting text inside the side panel pops up a quick menu
+- **Prompt system**: custom prompt CRUD, `/` quick selection, drag-to-reorder
+- **Input history**: up/down arrows to re-fill, with automatic deduplication
+- **System prompt**: auto-injects environment info (Chrome extension, OS, Agent platform) and appends task-planning rules
+- **Question list navigation**: hover the bottom message hot zone, expand the "question list" on the right, click to jump to past questions
+
+### 4.4 Message TOC
+
+Hovering an assistant message generates a floating navigation menu:
+
+- Auto-extracts H1–H6 headings
+- Floating panel with smooth scrolling to the target
+- 1.5s highlight flash effect
+
+### 4.5 Message Search
+
+Full-text message search built into the side panel for quickly locating past conversations:
+
+- **Dual-mode search**: global search (loads all sessions from IndexedDB) and current-session search (fast in-memory query)
+- **Incremental loading**: searches the current session first for instant results, then searches other sessions one by one, updating as it goes
+- **Advanced syntax**: `&` (AND) and `|` (OR) combined search, with `&` taking precedence over `|`
+- **Navigation**: clicking a result switches to the target session, scrolls to position, with a 2-second highlight animation
+- **Search history**: up/down keys navigate history (up to 20 entries)
+- **Term highlighting**: matched words highlighted with 30 chars of context before and after
+
+### 4.6 Message Bookmarks
+
+One-click bookmarking of important AI answers:
+
+- **One-click bookmark**: click the bookmark icon in the message action bar
+- **Pin support**: important bookmarks can be pinned
+- **Search & filter**: AND/OR advanced search syntax
+- **Grouped display**: grouped by current session and other sessions, with matched-term highlighting
+- **Quick locate**: click a bookmark to jump to it
+- **Auto-cleanup**: orphaned bookmarks are removed when the message or session no longer exists
+
+### 4.7 Message Actions
+
+| Action | Description |
+| --- | --- |
+| Copy message | Copies the raw Markdown content |
+| Edit & resend | Fills the message back into the input box |
+| Quote & follow-up | Sets the assistant message as quoted context (auto-compressed summary) |
+| Export Word | Markdown converted to a standard `.docx` download (OOXML format) |
+| Export PDF | Exported via the browser print window |
+| Export image | Message rendered to an image download |
+| Export JSON | Full conversation history (including execution logs) as JSON download |
+
+### 4.8 Markdown & Mermaid Rendering
+
+- **Full Markdown support**: code blocks (with line numbers, copy button, language label), tables (exportable to Excel / copy as Markdown), quotes, lists
+- **Three-phase placeholder strategy**: Mermaid → code blocks → tables are extracted as placeholders in order, then restored after rendering
+- **Mermaid diagrams**: flowcharts, sequence diagrams, Gantt charts, etc., with zoom (`Ctrl+wheel`), drag-pan, PNG download, copy to clipboard, and source view
+- **Inline Markdown in table cells**: bold, italic, code, strikethrough
+
+### 4.9 UI Prototype Preview System
+
+- **Inline preview**: iframe `srcdoc` rendering with auto-detection of full documents vs fragments
+- **Zoom control**: 0.25x–2.0x, `Ctrl+wheel` / `Ctrl+0` to reset
+- **Prototype library**: saved to IndexedDB with open / edit / delete support
+- **Export**: download as an `.html` file or open in a new tab
+- **Continue optimizing**: one click fills the optimization instruction into the input box
+
+### 4.10 Execution Log Panel
+
+- **Live mode**: updates in real time during reasoning with a pulse animation indicating execution status
+- **Static mode**: shows the full execution timeline after completion
+- **Task-group visualization**: complex tasks grouped by task group, collapsible / expandable
+- **Node details**: tool name, status, duration, input params, output content, API request details
+- **Summary stats**: total nodes, success / failure counts, subtask progress
+- **Status filter**: filter by success / failure / subtask
+
+---
+
+## 5. Web Operations & Local Capabilities
+
+### 5.1 Text-Selection Floating Toolbar
+
+Selecting text on any web page pops up a frosted-glass floating toolbar:
+
+- **AI search**: opens the side panel and starts a search
+- **Quick actions**: explain, translate, summarize
+- **Custom tools**: add custom-prompt tools with drag-to-reorder
+- **Follow-up input**: inline input box for direct follow-up questions
+- **Result panel**: draggable, resizable floating panel with Markdown rendering and a lock to prevent closing
+- **Suggested follow-ups**: auto-generated follow-up buttons in AI responses
+- **Config options**: icon-compact mode, direct count display, domain blocking, temporary hide
+
+### 5.2 Deep Shadow DOM Penetration
+
+Recursive penetration of Shadow DOM and same-origin iframes for element lookup and operation:
+
+- **Recursive penetration**: `deepQuerySelector` / `deepQuerySelectorAll` can pierce multiple Shadow DOM layers (max depth 5)
+- **iframe support**: automatically searches inside same-origin iframes
+- **Visibility detection**: strict visibility checks (display / visibility / opacity / size)
+- **React component support**: `keyboard_input` bypasses React's synthetic event system; `fill_form` supports rich-text editors like contenteditable / prosemirror
+
+### 5.3 @ Web Page Tab Selector
+
+Typing `@` in the input box opens a selector with a new "Web" tab to quickly pick a current browser tab as conversation context:
+
+- **Tab list**: lists all open tabs in the current window with favicon, title, and URL
+- **Current-page marker**: highlights the active tab
+- **Keyword filter**: quick filtering by title / URL
+- **Context injection**: selecting a page injects its content as conversation context
+- **Dynamic counts**: tab titles show live option counts (e.g. "Assistants (5)", "Web (12)")
+
+### 5.4 Working Directory Management
+
+After connecting the Agent service, browse and manage the local file system directly in the side panel:
+
+- **Directory tree browsing**: breadcrumb navigation, go up a level, click to expand, sort by name / size / modification time
+- **Multi-select operations**: checkbox batch selection with select-all / deselect-all, batch download as ZIP, batch delete
+- **Drag-and-drop move**: drag files / directories within the panel to a target path, including onto the breadcrumb for quick moves
+- **Keyboard navigation**: `↑↓` navigate, `Enter` open, `Space` select, `Delete` delete, `F2` rename, `Esc` cancel
+- **Directory cache**: LRU cache of the 20 most recent directories (30s TTL)
+- **Agent-switch awareness**: cache resets and refreshes automatically when the Agent connection state changes
+- **File-based Q&A**: select a file to attach its path as context to the chat input with one click
+- **Upload**: button selection and drag-and-drop upload, streaming HTTP upload (up to 3 concurrent), with progress panel and cancel
+- **Download**: streaming download with progress bar, cancel support, auto-ZIP for directories
+- **Virtual scrolling**: auto-enabled when there are more than 200 file items, rendering only the visible area
+
+### 5.5 File Preview
+
+Click a file in the working directory to preview it instantly without leaving the side panel:
+
+| Type | Preview capability |
+| --- | --- |
+| Text / code | Syntax-highlighted preview with line numbers (limit 1MB / 10000 lines) |
+| PDF | Built-in PDF.js preview with zoom, page navigation, fit-to-page |
+| Word (.docx) | mammoth.js HTML preview (limit 20MB) |
+| Excel (.xlsx) | Parsed server-side and rendered as a table, first 2000 rows |
+| Images | Built-in preview with wheel zoom + drag pan (limit 50MB) |
+
+- **File details**: click the info button to show permissions (rwx + octal), UID/GID, MIME type, and timestamps
+
+### 5.6 Scheduled Tasks
+
+Create scheduled tasks that automatically run preset instructions at specified times and write results into a bound host session:
+
+- **Three scheduling rules**: one-time (after N minutes / at a specific time), interval (e.g. `30m` / `2h` / `1d`), and Cron expressions (5-field)
+- **Web context**: bind a specific web page as context, with "extract body" or "URL only" modes
+- **Host session**: results land in a host session; if the host session is deleted, a dedicated session is self-healed on execution
+- **Scheduling engine**: based on Chrome Alarms; alarms are rebuilt automatically after a Service Worker restart
+- **Management & control**: the management panel supports create / edit / delete / enable / disable / run-now
+- **Run history**: records status, duration, and errors for each run (up to 50 entries)
+- **Failure notification**: a system notification pops up when a background run fails
+- **End conditions**: interval tasks support "max run count" and "deadline" for auto-disable
+
+---
+
+## 6. Reliability & Operations
+
+### 6.1 ReAct Checkpoint Resume
+
+- **Auto-save**: a Checkpoint is saved to IndexedDB after each ReAct reasoning round
+- **SW restart recovery**: state auto-recovers via `chrome.storage.session` after a silent Service Worker restart
+- **Manual resume**: interrupted task cards show a "**Continue**" button to append a description and resume
+- **Streaming output preserved**: resumed streaming output is fully saved to message history and survives page refresh
+- **TTL expiry**: Checkpoints are cleaned up automatically after 7 days
+- **Multi-connection management**: IndexedDB supports safe close and rebuild of the SW + Side Panel dual connection
+
+### 6.2 Token Statistics Panel
+
+- **Real-time stats**: token consumption updates after every API call
+- **Session stats**: cumulative consumption and average per round for the current session
+- **Today's stats**: cumulative consumption and call count for today
+- **History**: token usage history for the last 7 days
+
+### File Recycle Bin
+
+Agent-side file deletions default to soft delete — moved to the recycle bin instead of being physically removed:
+
+- **Soft-delete protection**: deleted files are auto-moved to `~/.ai-helper-agent/.trash/` with the original path and time recorded
+- **7-day retention**: expired files are auto-cleaned (opportunistic cleanup before operations + periodic cleanup every 6 hours)
+- **One-click restore**: restore to the original path via the `agent_trash` tool
+- **API integration**: `/api/fs/delete` uses the recycle bin by default; `/api/trash/restore` and `/api/trash/list` provide the interfaces
+
+### Agent Restart & Auto-Update
+
+- **Online restart**: `/api/agent/restart` is a two-phase restart (spawn helper → wait for the old process to exit → start the new process)
+- **Auto-update**: `/api/agent/update` runs `npm install -g ai-helper-agent@latest` and restarts automatically (90s timeout protection)
+- **Update cooldown**: repeated restart / update within 10 seconds is blocked to prevent accidental concurrency
+- **Failure fallback**: a failed update does not roll back the old process; it returns manual-install instructions
+
+---
+
+## Next Steps
+
+- See all available tools → **[Built-in Tools Reference](Built-in-Tools-EN)**
+- Learn about the local Agent and knowledge base → **[Agent Service](Agent-Service-EN)**
+- Tune reasoning / reflection / chat parameters → **[Configuration](Configuration-EN)**
