@@ -6,6 +6,10 @@
 
 不只是聊天 —— 真的会点击、填表、拖拽、上传文件、跑终端命令，还能通过 MCP 动态扩展工具。
 
+[![Microsoft Edge](https://img.shields.io/badge/Microsoft_Edge-%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/xiweicheng/ai-helper/blob/main/LICENSE)
+[![Version](https://img.shields.io/badge/Version-1.0.0-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
+
 </div>
 
 ---
@@ -14,35 +18,58 @@
 
 **AI Helper** 是一个开源的 Chrome / Edge 浏览器扩展（MIT 协议），配合可选的本地 **Agent 服务**，把大语言模型真正接入到网页操作中：读网页、填表单、传文件、跑命令，一句话搞定。
 
-本 Wiki 是项目的中文文档中心，涵盖从安装上手的每一步到架构原理的深入解析。
+本 Wiki 是项目的中文文档中心，涵盖从安装上手的每一步到架构原理的深入解析。无论你是想快速用起来的普通用户，还是准备二次开发、贡献代码的工程师，都能在这里找到需要的内容。
 
 ## 📚 Wiki 目录
 
 | 页面 | 内容简介 |
 | --- | --- |
-| **[快速上手](Quick-Start)** | 安装扩展、配置 API Key、打开侧边栏，30 秒跑通第一个任务 |
+| **[安装与快速开始](Quick-Start)** | 三种安装方式、打开侧边栏、配置 API Key、30 秒跑通第一个任务 |
 | **[核心功能](Core-Features)** | 自动填表、一键总结、定时任务、知识库问答等 30 项能力详解 |
-| **[内置工具](Built-in-Tools)** | 40+ 内置工具分类说明：页面操作、文件读写、终端命令、MCP 扩展 |
-| **[Agent 服务](Agent-Service)** | 本地 Agent 的安装、配对、安全机制（三级安全 + 回收站）与知识库 RAG |
-| **[架构与原理](Architecture)** | ReAct 推理循环、三级反思、工具预选、Token 预算与断点续接 |
-| **[常见问题](FAQ)** | 安装、配置、使用中的高频问题排查 |
+| **[内建工具参考](Built-in-Tools)** | 40+ 内建工具分类速查：页面操作、表单输入、文件读写、终端命令、MCP 扩展 |
+| **[代理服务](Agent-Service)** | 本地 Agent 的安装、配对、安全机制（三级安全 + 回收站）、知识库 RAG 与 API |
+| **[配置说明](Configuration)** | 基础设置、图片识别、ReAct、反思、对话、快捷键等全部配置项 |
+| **[架构总览](Architecture)** | 五层架构、核心数据流、项目结构、技术栈与状态管理设计 |
+| **[常见问题](FAQ)** | 安装、配置、使用、Agent 连接中的高频问题排查 |
 
 ## ✨ 为什么选择 AI Helper
 
-- **真的会操作网页** —— Shadow DOM 与 React 受控组件都能穿透，自己找字段、填内容、点提交。
+- **真的会操作网页** —— Shadow DOM 与 React 受控组件都能穿透，AI 自己找字段、填内容、点提交。
 - **本地文件 + 终端命令** —— 可选本地 Agent，命令三级安全策略 + 7 天回收站兜底。
 - **内置知识库（RAG）** —— 导入自有文档，向量 + 关键词混合检索，回答附带可点击的引用来源。
 - **任意厂商，两下切换** —— 保存多套 OpenAI 兼容配置，侧边栏先选厂商再选模型，随切随用。
 - **质量有保障** —— 三级反思 + 7 维度评分，未达标自动修订或重跑。
+- **Token 更省** —— 工具预筛选 + Token 预算管理，40+ 工具不再撑爆每一次请求。
+- **多助手协作** —— 每个助手独立系统提示词与工具集，支持子任务分派并行执行。
 - **数据自主可控** —— 开源 MIT，索引与配置均可保存在本机。
+
+## 🚀 30 秒快速体验
+
+1. **安装** —— 从 [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl) 一键安装，或从 [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest) 下载安装包后以开发者模式加载。
+2. **打开侧边栏** —— 按 `Ctrl+Shift+Y` / `Cmd+Shift+Y`，或点击扩展图标。
+3. **填入 API Key** —— 选项页「基础设置」，任意 OpenAI 兼容端点均可，默认内置 DeepSeek 预设。
+4. **（可选）解锁本地能力** —— 运行 `npm install -g ai-helper-agent && aha start -b`，在选项页「Agent」填入配对码。
+
+> 详细步骤见 **[安装与快速开始](Quick-Start)**。
+
+## 🎯 典型使用场景
+
+| 场景 | 一句话示例 |
+| --- | --- |
+| **自动填表 + 上传附件** | 附带 Excel，让 AI 打开表单页、逐行读取、逐字段填写并提交 |
+| **总结当前标签页并导出** | 输入 `@` 选中网页 → 要求总结 → 导出 Word / PDF / 图片 |
+| **定时网页监控** | 每天 9 点用同一提示词重跑某个 URL，结果写入指定会话 |
+| **问自己的文档** | 在知识库导入 PDF / Word / Excel，提问时返回带引用的答案 |
+| **本地文件与终端** | 让 AI 读取工程目录、执行测试命令、查看日志 |
 
 ## 🔗 相关链接
 
 - **项目主页**：<https://github.com/xiweicheng/ai-helper>
-- **完整技术文档**：<https://xiweicheng.github.io/ai-helper/>
+- **完整技术文档（网页版）**：<https://xiweicheng.github.io/ai-helper/>
 - **讨论组**：<https://github.com/xiweicheng/ai-helper/discussions>
 - **问题反馈**：<https://github.com/xiweicheng/ai-helper/issues>
 - **Microsoft Edge 扩展商店**：<https://microsoftedge.microsoft.com/addons/detail/kabhmgfbkhpbfhhnokaafhkdbckeipcl>
+- **Agent 服务（NPM）**：`npm install -g ai-helper-agent`
 
 ## 📄 许可协议
 
@@ -50,4 +77,4 @@ MIT License · Copyright (c) 2026 AI Helper
 
 ---
 
-> 需要 Chrome / Edge / Chromium 114+ 版本（Side Panel API）。
+> 需要 Chrome / Edge / Chromium **114+** 版本（Side Panel API）。

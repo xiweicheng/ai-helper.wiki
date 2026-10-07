@@ -1,0 +1,440 @@
+# 代理服务
+
+AI Helper 扩展可选配一个 **Node.js 代理服务（Agent）**，提供浏览器沙箱之外的**文件系统、终端命令、Skill、MCP 协议、本地知识库（RAG）** 与文件上传能力。
+
+> ← 返回 [Wiki 首页](Home) · 相关内容：[内建工具参考](Built-in-Tools) · [配置说明](Configuration) · [常见问题](FAQ)
+
+---
+
+## 为什么需要代理服务
+
+浏览器扩展运行在受限的沙箱中，无法直接读写本地文件或执行系统命令。Agent 服务是一个跑在本机的独立进程，扩展通过 `127.0.0.1:18910` 与它通信，从而解锁：
+
+- 读写本地文件、浏览工作目录、上传下载文件
+- 执行终端命令（带三级安全策略）
+- 使用 Skill 技能系统
+- 通过 MCP 协议扩展第三方工具
+- 本地知识库（RAG）检索增强问答
+- 跨会话长期记忆
+
+> **可选性**：不安装 Agent 也能使用绝大部分网页操作功能；文件问答会自动降级为浏览器端提取。
+
+---
+
+## 安装与启动
+
+### 全局安装（推荐）
+
+```bash
+npm install -g ai-helper-agent
+```
+
+要求 Node.js >= 18.0.0。
+
+### 启动
+
+```bash
+# 前台启动（终端显示实时运行日志，适合调试）
+ai-helper-agent start
+
+# 后台启动（守护进程模式，终端立即返回）
+ai-helper-agent start --background
+ai-helper-agent start -b
+
+# 指定工作目录和端口
+ai-helper-agent start --workdir /path/to/your/project --port 18911
+```
+
+启动后终端会显示一个 **6 位配对码**，在扩展选项页的「**Agent**」标签页中填入即可完成配对。
+
+### 本地开发模式
+
+```bash
+cd agent
+npm install
+npm start
+# 默认监听 127.0.0.1:18910
+```
+
+### 启动选项
+
+```
+--background, -b    后台运行（守护进程模式）
+--port <端口>       监听端口，默认 18910
+--host <地址>       监听地址，默认 127.0.0.1
+--workdir <目录>    工作目录（文件读写限制在此范围内）
+```
+
+---
+
+## CLI 命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `ai-helper-agent start` / `start -b` | 前台 / 后台启动 |
+| `ai-helper-agent stop` | 停止运行中的 Agent |
+| `ai-helper-agent restart` / `restart -b` | 重启服务 |
+| `ai-helper-agent status` | 查看运行状态 |
+| `ai-helper-agent paircode` | 查看配对码 |
+| `ai-helper-agent config` | 查看当前配置 |
+| `ai-helper-agent help` | 显示帮助信息 |
+| `ai-helper-agent --version` / `-v` | 显示版本号 |
+
+> `aha` 是 `ai-helper-agent` 的快捷别名，例如 `aha start -b`。
+
+### 前台 vs 后台
+
+| 模式 | 命令 | 终端行为 | 适用场景 |
+| --- | --- | --- | --- |
+| 前台 | `start` | 阻塞终端，实时显示运行日志 | 开发调试、问题排查 |
+| 后台 | `start --background` | 立即返回，终端无日志输出 | 生产环境、日常使用 |
+
+前台运行时，所有操作日志会以格式化形式实时输出到终端：
+
+```
+[12:30:01] [INFO] [文件:read] path=/project/src/index.js size=2048
+[12:30:05] [INFO] [命令:started] command="npm test" cwd=/project execId=a1b2c3d4
+[12:30:12] [INFO] [命令:completed] execId=a1b2c3d4 exitCode=0 killed=false
+[12:31:00] [WARN] [安全:exec_denied] command="rm -rf /" reason=高危命令被拦截
+```
+
+### 进程管理
+
+Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周期：
+
+- 启动时自动写入 PID 文件
+- `stop` 命令优先通过 API 优雅关闭，失败则通过 PID 文件 kill 进程
+- 正常关闭时自动清理 PID 文件
+
+---
+
+## 安全机制
+
+### 文件沙箱
+
+所有文件操作限制在配置的 `allowedPaths` 白名单目录内。通过 `realpath` 解析防止符号链接绕过，确保物理路径安全。
+
+### 命令分级管控
+
+**黑名单** —— 直接拦截，不可绕过：
+
+| 类型 | 示例 |
+| --- | --- |
+| 磁盘破坏 | `rm -rf /`、`mkfs.*`、`dd if=... of=/dev/...` |
+| 系统文件覆盖 | `> /etc/passwd`、`> /etc/shadow` |
+| 恶意管道执行 | `curl ... \| bash`、`git clone ... \| sh` |
+| Shell 注入 | 反引号、`$()`、`${}` 命令替换 |
+| Fork bomb | `:(){ :\|:& };:` |
+
+**灰名单** —— 需要用户确认后才执行：
+
+| 命令模式 | 原因 |
+| --- | --- |
+| `sudo ...` | 需要管理员权限 |
+| `npm install -g ...` | 全局安装包 |
+| `pip install/uninstall` | Python 包管理 |
+| `chmod -R 777` | 递归修改权限 |
+| `rm -rf ...` | 递归强制删除 |
+| `git push --force` | 强制推送 |
+| `shutdown/reboot` | 关机 / 重启 |
+
+**白名单** —— 常规命令，直接放行。
+
+### 认证机制
+
+首次配对时用户在扩展中输入终端显示的 **6 位配对码**完成配对（配对码每 30 秒轮换）。配对成功后使用 HMAC token 做后续请求认证，存储在 `~/.ai-helper-agent/pairings.json`。
+
+### 其他保护
+
+- **环境变量白名单**（约 40 个），`TERM=dumb` 禁用交互式命令
+- **脚本保护**：写入 `.sh` / `.py` / `.js` 等自动去除执行权限
+- **大小限制**：请求体 10MB，单文件 50MB
+
+---
+
+## 配置文件
+
+配置文件路径：`~/.ai-helper-agent/config.json`
+
+```json
+{
+  "port": 18910,
+  "host": "127.0.0.1",
+  "workdir": "/path/to/project",
+  "allowedPaths": [],
+  "pairCodeTTL": 30,
+  "commandTimeout": 300000,
+  "fileMaxSize": 52428800
+}
+```
+
+| 字段 | 说明 | 默认值 |
+| --- | --- | --- |
+| `port` | 监听端口 | 18910 |
+| `host` | 监听地址 | 127.0.0.1 |
+| `workdir` | 默认工作目录 | 启动时当前目录 |
+| `allowedPaths` | 额外允许访问的目录列表 | `[]` |
+| `pairCodeTTL` | 配对码有效期（秒） | 30 |
+| `commandTimeout` | 命令执行超时（毫秒） | 300000（5 分钟） |
+| `fileMaxSize` | 文件读写最大字节数 | 52428800（50MB） |
+
+---
+
+## HTTP API
+
+### 无需认证
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/pair` | 配对认证 |
+| GET | `/api/status` | 健康检查（版本号、平台信息、搜索工具可用性） |
+| POST | `/api/shutdown` | 关闭代理服务（仅限本地访问） |
+
+### 需要认证（Bearer Token）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/fs/read` | 读取文件内容 |
+| POST | `/api/fs/write` | 写入文件 |
+| POST | `/api/fs/list` | 列出目录 |
+| POST | `/api/fs/delete` | 删除文件 / 目录（默认走回收站） |
+| POST | `/api/fs/stat` | 文件详情（权限、UID/GID、MIME、时间戳） |
+| POST | `/api/fs/upload-stream` | 流式上传 |
+| POST | `/api/fs/download-stream` | 流式下载 |
+| POST | `/api/fs/preview-xlsx` | Excel 解析预览 |
+| POST | `/api/files/upload` | 文件上传 |
+| POST | `/api/fs/search_files` | 按文件名模式搜索（glob） |
+| POST | `/api/fs/search_content` | 搜索文件内容（rg 优先，Node.js 回退） |
+| POST | `/api/exec` | 执行系统命令 |
+| POST | `/api/exec/stop` | 停止命令执行 |
+| GET | `/api/exec/running` | 运行中的进程列表 |
+| GET | `/api/status/detail` | 详细信息（含工作目录、配对码、搜索工具） |
+| GET | `/api/logs` | 查询审计日志（支持 date/category/limit/offset） |
+| GET | `/api/logs/dates` | 获取可用日志日期列表 |
+| POST | `/api/agent/restart` | 在线重启 Agent |
+| POST | `/api/agent/update` | 在线更新 Agent |
+| POST | `/api/trash/restore` | 从回收站恢复文件 |
+| GET | `/api/trash/list` | 回收站列表 |
+
+### WebSocket
+
+| 路径 | 说明 |
+| --- | --- |
+| `ws://127.0.0.1:18910/ws/exec/:execId` | 命令执行实时输出流 |
+
+---
+
+## Skill 系统
+
+Agent 服务内置 Skill 系统，支持将操作流程沉淀为可复用的技能。
+
+### Skill 类型
+
+| 类型 | 定义格式 | 执行方式 | 用途 |
+| --- | --- | --- | --- |
+| **Workflow Skill** | JSON / YAML | 直接执行 | 自动化流程，按步骤执行 |
+| **Agent Skill** | SKILL.md | AI 自主调用 | 知识沉淀，在对话中触发 |
+
+### 目录结构
+
+所有 Skill 存储在 `~/.ai-helper-agent/skills/` 目录下：
+
+```
+~/.ai-helper-agent/skills/
+├── workflow-skill.json          # Workflow Skill（JSON 格式）
+├── another-skill.yaml           # Workflow Skill（YAML 格式）
+└── agent-skill/                 # Agent Skill（目录形式）
+    ├── SKILL.md                 # 技能定义文件
+    └── _meta.json               # 元数据（可选）
+```
+
+### SKILL.md 格式
+
+```markdown
+---
+name: <skill-name>
+description: "<简明描述，包含：(1) 技能做什么，(2) 何时触发调用>"
+enabled: true
+---
+
+# <技能标题>
+
+## When to Use This Skill
+
+- 触发条件 1
+- 触发条件 2
+
+## Core Capabilities
+
+- 能力 1
+- 能力 2
+
+## Usage
+
+### Step-by-Step
+
+1. 步骤 1
+2. 步骤 2
+
+## Examples
+
+[具体示例]
+
+## Source
+
+从对话中沉淀，创建日期：YYYY-MM-DD
+```
+
+### 内置技能
+
+- **skill-creator**：元技能，用于从对话中创建和更新其他技能。
+
+### Skill API
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/skill/list` | 获取所有 Skill 列表 |
+| GET | `/api/skill/:name` | 获取单个 Skill 完整定义 |
+| POST | `/api/skill/import` | 导入新 Skill |
+| POST | `/api/skill/:name/toggle` | 切换启用 / 停用状态 |
+| DELETE | `/api/skill/:name` | 删除 Skill |
+| POST | `/api/skill/:name/run` | 执行 Workflow Skill |
+
+---
+
+## MCP 协议扩展
+
+支持 **Model Context Protocol（MCP）**，扩展第三方工具能力。
+
+### MCP Server 配置
+
+配置文件路径：`~/.ai-helper-agent/config.json`
+
+```json
+{
+  "mcpServers": [
+    {
+      "id": "my-mcp-server",
+      "name": "My MCP Server",
+      "command": ["python", "-m", "my_mcp_server"],
+      "enabled": true
+    }
+  ]
+}
+```
+
+### MCP API
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/mcp/status` | 获取所有 MCP Server 状态 |
+| POST | `/api/mcp/:serverId/connect` | 连接指定 MCP Server |
+| POST | `/api/mcp/:serverId/disconnect` | 断开连接 |
+| GET | `/api/mcp/tools` | 获取所有 MCP 工具列表 |
+
+### 工作原理
+
+1. Agent 启动时自动连接所有启用的 MCP Server
+2. 通过 stdio 建立 JSON-RPC 2.0 通信
+3. 自动发现 MCP Server 提供的工具
+4. 工具调用请求通过 Agent 转发到 MCP Server
+5. 工具结果返回给扩展
+
+> 也可在扩展选项页「工具箱」Tab 中可视化添加和管理 MCP Server。
+
+---
+
+## 知识库（RAG）
+
+可选的本地检索增强生成（RAG）能力：将文档索引为可检索的知识库，让插件回答时附带引用来源。
+
+- **依赖可选** —— Agent 启动时自动检测可用性，通过 `/api/rag/status` 对外暴露；依赖缺失时 RAG 请求返回 `503`，插件端提供一键安装（白名单依赖，进度可经 `/api/rag/install/status` 轮询）
+- **数据位置** —— 知识库存储于 `~/.ai-helper-agent/rag/`（可用环境变量 `AI_HELPER_RAG_ROOT` 覆盖）
+- **多知识库管理** —— 创建 / 更新 / 删除知识库，各自维护向量配置与统计信息
+- **多格式导入** —— `.txt` `.md` `.json` `.csv` `.html` / PDF / Word（`mammoth`）/ PPT（`officeparser`）/ Excel；支持文本、文件（base64）、URL 三种导入方式
+- **混合检索** —— 向量相似度 + 关键词命中抬分；跨库检索时 `topK` 配额按库均分
+- **可插拔向量化** —— 默认本地模型（`Xenova/bge-small-zh-v1.5`，512 维，经 `@huggingface/transformers` 本地运行），也可接入任意 OpenAI 兼容向量服务
+- **索引重建** —— 知识库向量空间变更时后台自动重建（临时目录重放 → 原子换入）
+
+### RAG API
+
+以下接口注册在认证区内（需 Bearer Token），且仅在 RAG 依赖可用时按需加载。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/rag/install` | 触发白名单 RAG 依赖安装 |
+| GET | `/api/rag/install/status` | 安装进度 |
+| POST | `/api/rag/detect` | 重新检测 RAG 依赖可用性 |
+| GET | `/api/rag/status` | 能力与安装状态 |
+| POST | `/api/rag/test-embedding` | 测试远端向量服务连通性（返回实际维度） |
+| GET | `/api/rag/collections` | 列出知识库 |
+| POST | `/api/rag/collections` | 创建知识库 |
+| PUT | `/api/rag/collections/{id}` | 更新名称 / 描述 / 向量配置 |
+| DELETE | `/api/rag/collections/{id}` | 删除知识库 |
+| GET | `/api/rag/collections/{id}/stats` | 文档数 / 分块数统计 |
+| POST | `/api/rag/collections/{id}/ingest` | 导入文本 / 文件 / URL |
+| GET | `/api/rag/collections/{id}/ingest/status` | 导入进度快照 |
+| GET | `/api/rag/collections/{id}/documents` | 文档列表 |
+| DELETE | `/api/rag/collections/{id}/documents/{docId}` | 删除文档 |
+| POST | `/api/rag/collections/{id}/search` | 单库检索 |
+| POST | `/api/rag/search` | 跨知识库检索 |
+
+---
+
+## 文件搜索
+
+Agent 优先使用系统原生搜索工具，不可用时自动回退到 Node.js 实现：
+
+| 引擎 | 用途 | 检测命令 |
+| --- | --- | --- |
+| `fd` | 文件名搜索（快速） | `fd --version` |
+| `rg` (ripgrep) | 文件内容搜索（快速） | `rg --version` |
+
+---
+
+## 审计日志
+
+所有操作自动记录到审计日志，日志文件位于 `~/.ai-helper-agent/logs/`。
+
+### 双通道输出
+
+- **终端输出**（前台模式）：格式化可读格式，输出到 stderr
+- **文件输出**：JSON Lines 格式，写入日志文件（按日命名 `agent-YYYY-MM-DD.log`）
+
+### 日志分类
+
+| category | 说明 | 包含的操作 |
+| --- | --- | --- |
+| `auth` | 认证事件 | 配对成功 / 失败 |
+| `fs` | 文件操作 | read, write, list, delete, search_files, search_content |
+| `exec` | 命令执行 | started, completed, stopped, error |
+| `security` | 安全事件 | deny, confirm, auth 失败, 路径越权拦截 |
+| `system` | 系统事件 | server_start, server_stop, shutdown, server_error 等 |
+
+### 日志查询 API
+
+```
+GET /api/logs?date=2026-01-15&category=security&limit=50&offset=0
+GET /api/logs/dates
+```
+
+- `date` - 日期筛选 (YYYY-MM-DD)，不传默认今天
+- `category` - 分类筛选，不传返回全部
+- `limit` - 返回条数上限，默认 200
+- `offset` - 分页偏移
+
+### 自动清理
+
+- 最多保留 30 个日志文件
+- 单文件超过 10MB 自动删除
+
+---
+
+## 技术栈
+
+- Node.js >= 18
+- 原生 `http` 模块（HTTP 服务）
+- `ws` 库（WebSocket 服务）
+- **零外部框架依赖**
+- 可选依赖：`fd`、`rg`（ripgrep）— 用于加速文件搜索
+- RAG 可选依赖：`vectra`（向量存储）、`@huggingface/transformers`（本地向量化）、`pdf-parse` / `mammoth` / `officeparser` / `cheerio`（文档解析）
