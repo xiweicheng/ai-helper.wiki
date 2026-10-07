@@ -10,104 +10,113 @@ This page lists **all configuration items** in the AI Helper options page and th
 
 ## Options Page Tabs at a Glance
 
+The options page has **7 tabs**, with a global **Save Configuration** button at the bottom (shared by all tabs):
+
 | Tab | Contents |
 | --- | --- |
-| **Basic Settings** | API Key, API Base URL, model, system prompt, default temperature |
-| **Image Recognition** | Vision model and independent API config |
-| **Reasoning** | ReAct loop parameters |
-| **Reflection** | Three-tier reflection strategy |
-| **Streaming Output** | Streaming rendering and delay |
-| **Chat** | History limit, memory limit, context window |
-| **Agent** | Local Agent pairing connection |
+| **Basic** | UI language, provider profiles, API base / key / model, image recognition, system prompt, completion feedback, message timestamps, side panel scope |
+| **Reasoning** | ReAct loop parameters, execution log, streaming output |
+| **Reflection** | Three-tier reflection switches |
 | **Toolbar** | Text-selection floating toolbar management |
+| **Agent** | Local Agent pairing connection |
 | **Toolbox** | MCP Server and Skill management |
+| **Knowledge Base** | RAG knowledge base and Embedding configuration |
 
 ---
 
 ## Basic Settings
 
+### UI Language
+
+- **UI Language**: Chinese / English switch dropdown; takes effect immediately.
+
+### Provider Profiles
+
+Save multiple **provider configuration profiles**; each profile independently remembers the API base URL, API key, and model list, and takes effect immediately after switching:
+
+- **+ New**: create a brand-new profile
+- **Save As**: save the current configuration as a new profile
+- **Rename** / **Delete**: manage existing profiles
+
+> The API base URL, key, and model below belong to the current profile and are saved and linked together with it.
+
+### API Connection
+
 | Parameter | Description |
 | --- | --- |
-| **API Key** | OpenAI-compatible API key |
-| **API Base URL** | API endpoint URL |
-| **Model Name** | Presets (DeepSeek V4 Pro / Flash) + custom models |
-| **System Prompt** | Custom system prompt (with reset button) |
-| **Default Temperature** | Four presets from 0.2–0.9 |
+| **API Base URL** | Select from the dropdown (18 built-in mainstream platform presets) or enter manually; supports "+ Add URL" to save custom addresses (with optional label/note) |
+| **API Key** | OpenAI-compatible API key (**required**), with show / hide toggle |
+| **Model Name** | Presets `deepseek-v4-pro` / `deepseek-v4-flash`; supports "+ Add Model" (with optional context window size — 128K=128000, 200K=200000, 1M=1000000; leave empty to auto-infer) and "⟳ Fetch from API" to pull the current provider's model list |
 
-> **Multi-provider profiles**: you can save multiple configuration profiles (endpoint / key / model list), then pick the provider first and the model second in the side panel.
+> Built-in API base presets (China): DeepSeek, Tencent Hunyuan, Alibaba Bailian (Qwen), Baidu Qianfan (ERNIE), Volcano Ark (Doubao), Zhipu GLM, Moonshot (Kimi), StepFun, MiniMax, iFlytek Spark, Baichuan, SiliconFlow; Overseas / Aggregators: OpenAI, Anthropic Claude, Google Gemini, OpenRouter, Groq, Mistral.
 
----
-
-## Image Recognition Settings
+### Image Recognition
 
 | Parameter | Description |
 | --- | --- |
-| **Image Recognition Switch** | Globally enable / disable image input |
-| **Image Recognition Model** | Vision model name; empty = use the main model |
-| **Image Recognition API Base** | Independent API URL; empty = use the main config |
-| **Image Recognition API Key** | Independent API token; empty = use the main config |
+| **Enable image recognition** | Master switch; when on, images can be sent to a multimodal model from the side panel |
+| **Image API Base** | Independent API URL; leave empty to use the base model config |
+| **Image API Key** | Independent API key (optional); leave empty to use the base model config |
+| **Image Model** | A multimodal vision model name; leave empty to use the base model's name |
 
----
+### System Prompt
 
-## ReAct Configuration
+- **System Prompt**: define the AI assistant's behavior and role (optional; leave empty for the default), with a one-click "Reset to default" button.
+
+### Completion Feedback
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| Max iterations | 100 | ReAct loop limit (1–100) |
-| API timeout | 300s | Single API call timeout (10–600s) |
-| Loop timeout | 30min | Overall reasoning loop timeout (1–60min) |
-| Tool timeout | 600s | Single tool execution timeout (5–600s) |
-| Clarification timeout | 3min | Clarification dialog wait timeout (1–10min) |
-| API retries | 3 | Failure retry count (0–10), exponential backoff |
-| Retry delay | 1s | Base delay (0.5–30s) |
-| Tool pre-selection | off | Auto-filter relevant tools to reduce token consumption |
-| Pre-selection threshold | 10 | Pre-selection starts only when the tool count exceeds this |
-| Tool safety confirmation | on | Confirmation dialog for sensitive operations |
+| **Play completion sound** | off | Ascending "ding-dong" on success, descending "dong-ding" on failure; not played on user-initiated cancel |
+| **Play confetti animation** | off | Played only when an answer completes successfully; not on failure or cancel |
+
+### Message Timestamp
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| **Show message timestamp** | on | Shows the ask time below the user's question bubble — time-of-day for today, date otherwise |
+
+### Side Panel Scope
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| **Global mode** | default | All tabs in the same window share one side panel instance; always visible when switching tabs |
+| **Tab-specific mode** | — | The side panel is visible only on the tab where it was opened; auto-hides when switching to other tabs |
+| **Auto-group tabs** | off | Only effective in tab-specific mode; groups tabs that opened the side panel into a colored tab group for easy identification (auto-removed when a tab's side panel is closed or when switching back to global mode) |
+
+---
+
+## Reasoning (ReAct) Configuration
+
+Controls the behavior of the AI reasoning loop (advanced settings).
+
+| Parameter | Default | Range | Description |
+| --- | --- | --- | --- |
+| **Max iterations** | 100 | 10–1000 | Upper limit of reasoning-action loop rounds; increase for complex tasks |
+| **API timeout** | 5 min | 1–10 min | Max wait time for a single API call |
+| **Loop timeout** | 30 min | 1–120 min | Max execution time of the whole reasoning loop |
+| **Tool timeout** | 10 min | 1–30 min | Max wait time for a single tool execution |
+| **Sensitive-operation confirmation** | on | — | Pops a confirmation dialog when the model performs sensitive operations (tool calls, command execution); when off, all operations pass through directly |
+| **Enable execution log** | on | — | Shows an "Execution Log" button at the bottom of messages to view detailed API calls and tool executions |
+| **Streaming output** | on | — | AI replies render character-by-character in real time; agent command execution also streams; turn off to fall back to one-shot output if you hit compatibility issues |
+| **Streaming tool cards expanded by default** | off | — | When off, tool cards collapse by default showing only title and status; click to expand details |
+
+> 💡 **Note**: clarification waiting time does not count toward the loop timeout (paused). The following parameters **no longer have UI controls and use fixed defaults**: clarification timeout **5 min**, API failure retries **3** (exponential backoff, base delay 1s), tool pre-selection **off** (starts only when the tool count exceeds 10).
 
 ---
 
 ## Reflection Configuration
 
-| Level | Default | Description |
+| Switch | Default | Description |
 | --- | --- | --- |
-| Reflection master switch | off | Globally disables all reflection |
-| Post reflection | on | Final-answer quality assessment |
-| Quality threshold | 7 | 1–10; retry below this value |
-| Revision threshold | 5 | Revise directly below this value |
-| Subtask reflection | off | Subtask result assessment |
-| Tool-level reflection | on | Triggered after 3 consecutive failures, max 2 per round |
+| **Reflection master switch** | on | Globally controls all reflection behavior |
+| **Post reflection** | on | Evaluates final result quality after the reasoning loop; auto-revises or re-runs below the threshold |
+| **Tool-level reflection** | on | Checks whether each tool result matches expectations; adjusts strategy on errors or anomalies |
+| **Subtask reflection** | off | Evaluates subtasks of complex tasks individually (advanced feature) |
 
-> Post reflection scores on **completeness, accuracy, relevance, tool usage, clarity, safety, efficiency** — 7 dimensions — and automatically decides "pass / revise / re-run".
-
----
-
-## Streaming Output Configuration
-
-| Parameter | Default | Description |
-| --- | --- | --- |
-| LLM streaming output | on | OpenAI stream mode |
-| Character render delay | 30ms | Per-character delay in the Side Panel; 0 = instant |
-| Agent streaming output | on | Real-time streaming output for command execution |
-
----
-
-## Chat Configuration
-
-| Parameter | Default | Description |
-| --- | --- | --- |
-| Max history rounds | 50 | Conversation history retention limit (10–200) |
-| Max input history | 20 | Input history entries kept (10–100) |
-| Single-message limit | 100000 | Max characters per message |
-| Memory limit | 20 | Max history messages sent to the LLM |
-| Context window | auto | 0 = infer from the model name; custom mapping supported |
-
----
-
-## Agent Pairing
-
-Enter the **6-digit pairing code** shown in the terminal in the "Agent" tab to connect. After connecting, you can manage multiple paired Agents and switch between them at any time.
-
-> See **[Agent Service](Agent-Service-EN)** for details.
+> 💡 **Internal fixed defaults** (no UI controls): post-reflection quality threshold **7** (1–10, re-run below this), revision threshold **5** (revise directly below this instead of re-running), reflection temperature 0.3, max reflection rounds 1; tool-level reflection triggers on tool errors / empty results / oversized results (>50000 chars), after **3** consecutive failures, max **2** times per round.
+>
+> Enabling reflection increases API call count; weigh the trade-off as needed.
 
 ---
 
@@ -115,41 +124,78 @@ Enter the **6-digit pairing code** shown in the terminal in the "Agent" tab to c
 
 Manage the floating toolbar that appears when selecting text on a web page:
 
-- Add / remove tools and **drag-to-reorder**
-- Custom-prompt tools
-- **Domain blocking** (disable on specific sites)
-- Icon-compact mode, direct count display, temporary hide
+| Parameter | Default | Description |
+| --- | --- | --- |
+| **Toolbar master switch** | on | Globally enable / disable the selection toolbar |
+| **Icon-compact mode** | off | Show icons only, no text |
+| **Tool list** | 5 built-in | Built-in: AI Search / Explain / Translate / Summarize / Copy; supports **drag-to-reorder** and prompt editing |
+| **Add custom tool** | — | Custom tool name (≤10 chars) + system prompt, e.g. "polish, rewrite, code review" |
+| **Domain blocklist** | empty | After adding a domain (without http/https), the toolbar no longer appears on that domain |
+
+---
+
+## Agent Configuration
+
+Connect to an Agent service for file read/write, system command execution, conversation memory management, Skill workflows, and MCP protocol extensions.
+
+- **Paired Agents**: manage multiple paired Agents, one-click connect / switch
+- **Current active Agent**: shows connection status and working directory; expandable details
+- **Add new Agent**: name (auto-fetched if empty), address (default `http://127.0.0.1:18910`), **6-digit pairing code** (shown in the Agent terminal window)
+
+> See **[Agent Service](Agent-Service-EN)** for details.
 
 ---
 
 ## Toolbox Configuration
 
-### MCP Servers
+> The Toolbox tab requires an **Agent connection**; related action buttons are disabled when disconnected.
 
-- CRUD for MCP Servers
-- Configure startup command, parameters, and environment variables (password input for sensitive values)
+### MCP Server Management
+
+- **MCP master switch**: when off, no MCP tools are sent to the AI context
+- Search + filter (All / Enabled / Disabled)
+- CRUD for MCP Servers; configure startup command, parameters, and environment variables (password input for sensitive values)
 - Connect / disconnect, enable / disable
-- One-click enable / disable of all MCP services
 
 ### Skill Management
 
-- Categorized display and search
-- Import (JSON / Markdown / Zip / URL)
-- Visual SKILL.md editor
-- One-click enable / disable of all Skills
+- **Skill master switch**: when off, no skill content is injected into the AI system prompt
+- Search + filter (All / Enabled / Disabled)
+- **Import skill** (JSON file), **Reload** skill list
+
+---
+
+## Knowledge Base (RAG) Configuration
+
+> The knowledge base depends on an **Agent connection + ready dependencies**; a gated guide (including in-place installation guidance) is shown when not ready.
+
+- **RAG master switch**: globally enable / disable knowledge base retrieval
+- **Create knowledge base**: create a new collection
+- **Knowledge base cards**: edit, import documents, document management, retrieval test, enable / disable, delete; shows document / chunk counts
+- **Embedding configuration** (set when creating / editing a knowledge base):
+  - **Local mode (local)**: uses local embedding; no selectable parameters
+  - **Remote mode (openai-compat)**: configure an OpenAI-compatible embedding endpoint, API key, model name, and vector dimensions (1–8192); supports "Test connection" verification
 
 ---
 
 ## Keyboard Shortcuts
 
-| Shortcut | Function |
-| --- | --- |
-| `Ctrl+Shift+Y` / `Cmd+Shift+Y` | Global shortcut to open the side panel |
-| `Ctrl+T` / `Cmd+T` | Open the tool selection panel |
-| `Alt+/` | Show the shortcut panel |
-| `Alt+↑/↓` | Switch message focus |
-| `Alt+Shift+↑/↓` | Jump to first / last message |
-| `Esc` | Close panel / clear input |
+| Shortcut | Function | Platform |
+| --- | --- | --- |
+| `Ctrl+Shift+Y` / `Cmd+Shift+Y` | Global shortcut to open the side panel | Win / Mac |
+| `Alt+↑` / `Alt+↓` | Jump to previous / next message | Win / Mac |
+| `Alt+Ctrl/Cmd+↑` / `Alt+Ctrl/Cmd+↓` | Scroll to top / bottom of the conversation | Win / Mac |
+| `Alt+S` | Full-page screenshot | Win / Mac |
+| `Alt+Shift+S` | Region screenshot | Win / Mac |
+| `Ctrl/Cmd+T` | Open / close tool configuration | Win / Mac |
+| `Alt+/` | Open the shortcut panel | Win / Mac |
+| `Alt+N` | New session | Win / Mac |
+| `Alt+W` | Close current session | Win / Mac |
+| `Alt+E` | Edit the most recent user message | Win / Mac |
+| `Enter` | Send message | Win / Mac |
+| `Shift+Enter` | New line | Win / Mac |
+| `↑` / `↓` | Input history (inside the input box) | Win / Mac |
+| `Esc` | Clear the input box | Win / Mac |
 
 ---
 
@@ -157,10 +203,10 @@ Manage the floating toolbar that appears when selecting text on a web page:
 
 | Data type | Storage location | Description |
 | --- | --- | --- |
-| Extension config | `chrome.storage.local` | API Key, ReAct params, models, image recognition, etc. |
+| Extension config | `chrome.storage.local` | API Key, ReAct params, models, image recognition, toolbar, provider profiles, etc. |
 | Chat sessions | IndexedDB (`ai-helper-db`) | Active sessions + archived sessions |
 | UI prototypes | IndexedDB | Associated by session |
-| Toolbar config | `chrome.storage.local` | Tool list, ordering, domain blocking |
+| Toolbar config | `chrome.storage.local` | Tool list, ordering, domain blocklist |
 | Input history | `chrome.storage.local` | Auto-deduplicated |
 | Cross-restart messages | `chrome.storage.session` | SW restart recovery, background task persistence |
 
@@ -185,3 +231,8 @@ Supports automatic recovery from transaction failures and auto-migration from le
 ## Config Import / Export
 
 The options page supports exporting the entire configuration to a file, or importing from a file, making it easy to sync or back up across devices.
+
+- **Export**: optionally **include API keys** (sensitive — keep the file safe); the exported file contains all configuration except Agent connection info
+- **Import**: preview before importing (export time, item count); two strategies:
+  - **Merge import**: merges with existing config, aligning provider profiles by ID
+  - **Replace import**: completely replaces the existing config
