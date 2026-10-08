@@ -67,7 +67,7 @@
 ┌──────────────────────────────────────────────────────────────┐
 │                   Storage (数据持久化层)                        │
 │  src/storage/                                                 │
-│  ├── db.js (IndexedDB 封装，事务重试、自动迁移、v4 多连接管理) │
+│  ├── db.js (IndexedDB 封装，事务重试、自动迁移、v6 多连接管理) │
 │  ├── session-store.js (会话存储适配器)                         │
 │  └── token-store.js (Token 统计存储)                          │
 └──────────────────────────────────────────────────────────────┘
@@ -92,6 +92,7 @@
       → 子任务拆解与并行执行（plan_task 集成，支持 Agent 子任务分派）
       → Checkpoint 断点保存 → 后置反思：多维度质量评估 → 合格/修订/重试
     → chrome.runtime.sendMessage('API_COMPLETE')
+    → 任务结果上报 → Background 可见性判定 → 桌面通知（发起任务的侧边栏不可见时弹出）
   → Side Panel: Markdown 渲染, Mermaid 图表渲染, 质量评估展示, Token 统计更新
 ```
 
@@ -136,12 +137,16 @@ ai-helper/
 │   │   ├── react-loop.js                # ReAct 推理循环（核心引擎，含三级反思）
 │   │   ├── react-reflection.js          # 三级反思系统
 │   │   ├── context-summarizer.js        # 上下文增量摘要
+│   │   ├── context-compactor.js         # 手动压缩：上下文摘要生成
 │   │   ├── tool-executor.js             # 工具注册、执行调度、MCP 动态注入
 │   │   ├── tool-preselector.js          # 工具预筛选
 │   │   ├── local-agent-client.js        # 本地 Agent HTTP/WebSocket 通信
 │   │   ├── agent-dispatcher.js          # Agent 子任务分发器
 │   │   ├── stream-controller.js         # 流式响应控制器（SSE + DeepSeek thinking）
 │   │   ├── token-recorder.js            # Token 使用统计记录器
+│   │   ├── scheduler.js                 # 定时任务调度引擎
+│   │   ├── notifier.js                  # 桌面通知中心（完成 / 定时任务 / 交互提醒）
+│   │   ├── panel-visibility.js          # 发起实例可见性判定（通知防打扰）
 │   │   ├── config.js / state.js         # 配置读写 / 多会话取消控制
 │   │   └── tools/                       # 工具定义分目录
 │   ├── content/                         # 页面注入脚本（页面工具执行层）
@@ -165,11 +170,13 @@ ai-helper/
 │   │   ├── file-extract.js / skill-selector.js / export-import.js
 │   │   ├── execution-log-render.js / workspace-manager.js / workspace-panel.js
 │   │   ├── bookmark-manager.js / bookmark-panel.js / search-panel.js
+│   │   ├── schedule-panel.js / context-indicator.js / completion-feedback.js
 │   │   └── state.js                     # 全局状态管理（Proxy 双导出模式）
 │   ├── options/                         # 扩展选项页（配置层）
 │   │   ├── index.js / config-manager.js / config-io.js
 │   │   ├── toolbar-config.js / toolbox-config.js / toolbox-shared.js
-│   │   ├── toolbox-mcp.js / toolbox-skills.js / constants.js
+│   │   ├── toolbox-mcp.js / toolbox-skills.js / toolbox-rag.js
+│   │   ├── knowledge-panel.js / save-bar.js / constants.js
 │   ├── storage/                         # IndexedDB 持久化层
 │   │   ├── db.js / session-store.js / token-store.js
 │   ├── config/constants.js              # Storage 键名、消息类型等
@@ -196,7 +203,7 @@ ai-helper/
 | Side Panel API | Chrome 114+ 侧边栏 |
 | Content Script | 页面注入，DOM 操作 |
 | Offscreen Document | MV3 剪贴板操作兼容层 |
-| IndexedDB | 会话 / 原型 / Token 统计持久化 |
+| IndexedDB | 会话 / 原型 / Token 统计 / 收藏 / 定时任务持久化 |
 | chrome.storage.local | 配置存储、Agent 定义存储 |
 | chrome.storage.session | 跨重启消息恢复、后台任务持久化 |
 | chrome.debugger API | CDP 截图 / PDF 导出 / 高级页面调试 |
@@ -210,7 +217,7 @@ ai-helper/
 | Web Speech API | 文本语音合成 |
 | EyeDropper API | 取色器 |
 | Navigation / Performance API | 性能审计 |
-| Node.js (Agent) | 本地文件 / 命令服务、Skill 系统、MCP 协议 |
+| Node.js (Agent) | 本地文件 / 命令服务、Skill 系统、MCP 协议、本地知识库（RAG） |
 | WebSocket (Agent) | 命令输出实时流 |
 | MCP Protocol | Model Context Protocol，扩展第三方工具 |
 
@@ -243,7 +250,7 @@ import { messageHistory } from './state.js'; // 直接解构
 
 ### IndexedDB 数据库设计
 
-`ai-helper-db` (v4)，七个对象存储：
+`ai-helper-db` (v6)，八个对象存储：
 
 | Store | 用途 |
 | --- | --- |
@@ -252,8 +259,9 @@ import { messageHistory } from './state.js'; // 直接解构
 | `archivedSessions` | 已归档会话（索引：createdAt） |
 | `uiPrototypes` | UI 原型（索引：createdAt, sessionId） |
 | `tokenStats` | Token 使用统计（索引：timestamp, sessionId） |
-| `reactCheckpoints` | ReAct Checkpoint 断点（7 天 TTL 自动过期） |
-| `bookmarks` | 消息收藏（索引：sessionId, pinned, createdAt） |
+| `reactCheckpoints` | ReAct Checkpoint 断点（索引：updatedAt；7 天 TTL 自动过期） |
+| `bookmarks` | 消息收藏（索引：sessionId, createdAt） |
+| `scheduledTasks` | 定时任务（索引：nextRunAt, enabled） |
 
 支持自动从事务失败恢复及旧版 `chrome.storage.local` 自动迁移。
 

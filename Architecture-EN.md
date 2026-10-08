@@ -80,7 +80,7 @@ The project uses a **five-layer architecture**; each layer communicates through 
 │                   Storage (persistence layer)                 │
 │  src/storage/                                                 │
 │  ├── db.js (IndexedDB wrapper: transaction retry, auto-       │
-│  │          migration, v4 multi-connection management)       │
+│  │          migration, v6 multi-connection management)       │
 │  ├── session-store.js (session storage adapter)              │
 │  └── token-store.js (token stats storage)                    │
 └──────────────────────────────────────────────────────────────┘
@@ -109,6 +109,8 @@ User input → Side Panel (select Agent, optional image/file attachments,
       → Checkpoint save → post-reflection: multi-dimension quality evaluation
         → pass / revise / retry
     → chrome.runtime.sendMessage('API_COMPLETE')
+    → Task result reported → visibility check → desktop notification
+      (popped when the initiating side panel is not visible)
   → Side Panel: Markdown rendering, Mermaid rendering, quality evaluation
     display, token stats update
 ```
@@ -154,12 +156,16 @@ ai-helper/
 │   │   ├── react-loop.js                # ReAct reasoning loop (core engine, 3-tier reflection)
 │   │   ├── react-reflection.js          # Three-tier reflection system
 │   │   ├── context-summarizer.js        # Incremental context summarization
+│   │   ├── context-compactor.js         # Manual compaction summary generation
 │   │   ├── tool-executor.js             # Tool registration, execution scheduling, MCP injection
 │   │   ├── tool-preselector.js          # Tool pre-selection
 │   │   ├── local-agent-client.js        # Local Agent HTTP/WebSocket communication
 │   │   ├── agent-dispatcher.js          # Agent subtask dispatcher
 │   │   ├── stream-controller.js         # Streaming response controller (SSE + DeepSeek thinking)
 │   │   ├── token-recorder.js            # Token usage stats recorder
+│   │   ├── scheduler.js                 # Scheduled-task scheduling engine
+│   │   ├── notifier.js                  # Desktop notification hub (task / schedule / interaction)
+│   │   ├── panel-visibility.js          # Initiating-panel visibility check (notification gating)
 │   │   ├── config.js / state.js         # Config read/write / multi-session cancel control
 │   │   └── tools/                       # Tool definitions by directory
 │   ├── content/                         # Page-injected scripts (page tool execution layer)
@@ -183,11 +189,13 @@ ai-helper/
 │   │   ├── file-extract.js / skill-selector.js / export-import.js
 │   │   ├── execution-log-render.js / workspace-manager.js / workspace-panel.js
 │   │   ├── bookmark-manager.js / bookmark-panel.js / search-panel.js
+│   │   ├── schedule-panel.js / context-indicator.js / completion-feedback.js
 │   │   └── state.js                     # Global state management (Proxy dual-export mode)
 │   ├── options/                         # Extension options page (config layer)
 │   │   ├── index.js / config-manager.js / config-io.js
 │   │   ├── toolbar-config.js / toolbox-config.js / toolbox-shared.js
-│   │   ├── toolbox-mcp.js / toolbox-skills.js / constants.js
+│   │   ├── toolbox-mcp.js / toolbox-skills.js / toolbox-rag.js
+│   │   ├── knowledge-panel.js / save-bar.js / constants.js
 │   ├── storage/                         # IndexedDB persistence layer
 │   │   ├── db.js / session-store.js / token-store.js
 │   ├── config/constants.js              # Storage keys, message types, etc.
@@ -214,7 +222,7 @@ ai-helper/
 | Side Panel API | Chrome 114+ side panel |
 | Content Script | Page injection, DOM operations |
 | Offscreen Document | MV3 clipboard operation compatibility layer |
-| IndexedDB | Session / prototype / token stats persistence |
+| IndexedDB | Session / prototype / token stats / bookmarks / scheduled tasks persistence |
 | chrome.storage.local | Config storage, Agent definition storage |
 | chrome.storage.session | Cross-restart message recovery, background task persistence |
 | chrome.debugger API | CDP screenshots / PDF export / advanced page debugging |
@@ -228,7 +236,7 @@ ai-helper/
 | Web Speech API | Text-to-speech |
 | EyeDropper API | Color picker |
 | Navigation / Performance API | Performance audit |
-| Node.js (Agent) | Local file / command service, Skill system, MCP protocol |
+| Node.js (Agent) | Local file / command service, Skill system, MCP protocol, local knowledge base (RAG) |
 | WebSocket (Agent) | Real-time command output stream |
 | MCP Protocol | Model Context Protocol, third-party tool extension |
 
@@ -261,7 +269,7 @@ Through Proxy getters/setters delegated to top-level `let` bindings, all modules
 
 ### IndexedDB database design
 
-`ai-helper-db` (v4), seven object stores:
+`ai-helper-db` (v6), eight object stores:
 
 | Store | Purpose |
 | --- | --- |
@@ -270,8 +278,9 @@ Through Proxy getters/setters delegated to top-level `let` bindings, all modules
 | `archivedSessions` | Archived sessions (index: createdAt) |
 | `uiPrototypes` | UI prototypes (index: createdAt, sessionId) |
 | `tokenStats` | Token usage stats (index: timestamp, sessionId) |
-| `reactCheckpoints` | ReAct checkpoint breakpoints (7-day TTL auto-expiry) |
-| `bookmarks` | Message favorites (index: sessionId, pinned, createdAt) |
+| `reactCheckpoints` | ReAct checkpoints (index: updatedAt; 7-day TTL auto-expiry) |
+| `bookmarks` | Message bookmarks (index: sessionId, createdAt) |
+| `scheduledTasks` | Scheduled tasks (index: nextRunAt, enabled) |
 
 Supports automatic recovery from transaction failures and auto-migration from the legacy `chrome.storage.local` format.
 

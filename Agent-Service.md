@@ -77,6 +77,7 @@ npm start
 | `ai-helper-agent status` | 查看运行状态 |
 | `ai-helper-agent paircode` | 查看配对码 |
 | `ai-helper-agent config` | 查看当前配置 |
+| `ai-helper-agent rag status` / `rag install` | 检测 RAG 依赖可用性 / 一键安装 RAG 依赖 |
 | `ai-helper-agent help` | 显示帮助信息 |
 | `ai-helper-agent --version` / `-v` | 显示版本号 |
 
@@ -105,6 +106,7 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 - 启动时自动写入 PID 文件
 - `stop` 命令优先通过 API 优雅关闭，失败则通过 PID 文件 kill 进程
 - 正常关闭时自动清理 PID 文件
+- **命令整树终止**：停止命令（`/api/exec/stop`）或超时终止按整棵进程树清理——`npm` 等派生出的孙进程（下载 / 编译子任务）一并终止，不会留下孤儿进程继续写磁盘；POSIX 对进程组发信号，Windows 使用 `taskkill /T`
 
 ---
 
@@ -348,11 +350,12 @@ enabled: true
 
 可选的本地检索增强生成（RAG）能力：将文档索引为可检索的知识库，让插件回答时附带引用来源。
 
-- **依赖可选** —— Agent 启动时自动检测可用性，通过 `/api/rag/status` 对外暴露；依赖缺失时 RAG 请求返回 `503`，插件端提供一键安装（白名单依赖，进度可经 `/api/rag/install/status` 轮询）
+- **依赖可选** —— Agent 启动时自动检测可用性，通过 `/api/rag/status` 对外暴露；依赖缺失时 RAG 请求返回 `503`，插件端提供一键安装（白名单依赖，进度可经 `/api/rag/install/status` 轮询），也可通过 CLI 安装：`aha rag install`
+- **启动自动恢复** —— 曾成功安装过依赖的用户：`npm -g` 更新代理会清理包目录内手动安装的依赖，Agent 启动检测到缺失时自动重新安装（标记 `trigger=auto`），用户零操作；从未安装成功过的用户不触发
 - **数据位置** —— 知识库存储于 `~/.ai-helper-agent/rag/`（可用环境变量 `AI_HELPER_RAG_ROOT` 覆盖）
-- **多知识库管理** —— 创建 / 更新 / 删除知识库，各自维护向量配置与统计信息
+- **多知识库管理** —— 创建 / 更新 / 删除 / 启用 / 停用知识库，各自维护向量配置与统计信息
 - **多格式导入** —— `.txt` `.md` `.json` `.csv` `.html` / PDF / Word（`mammoth`）/ PPT（`officeparser`）/ Excel；支持文本、文件（base64）、URL 三种导入方式
-- **混合检索** —— 向量相似度 + 关键词命中抬分；跨库检索时 `topK` 配额按库均分
+- **混合检索** —— 向量相似度 + 关键词命中抬分（中英文混合关键词提取）；跨库检索时 `topK` 配额按库均分
 - **可插拔向量化** —— 默认本地模型（`Xenova/bge-small-zh-v1.5`，512 维，经 `@huggingface/transformers` 本地运行），也可接入任意 OpenAI 兼容向量服务
 - **索引重建** —— 知识库向量空间变更时后台自动重建（临时目录重放 → 原子换入）
 
@@ -371,6 +374,7 @@ enabled: true
 | POST | `/api/rag/collections` | 创建知识库 |
 | PUT | `/api/rag/collections/{id}` | 更新名称 / 描述 / 向量配置 |
 | DELETE | `/api/rag/collections/{id}` | 删除知识库 |
+| POST | `/api/rag/collections/{id}/toggle` | 启用 / 停用知识库 |
 | GET | `/api/rag/collections/{id}/stats` | 文档数 / 分块数统计 |
 | POST | `/api/rag/collections/{id}/ingest` | 导入文本 / 文件 / URL |
 | GET | `/api/rag/collections/{id}/ingest/status` | 导入进度快照 |

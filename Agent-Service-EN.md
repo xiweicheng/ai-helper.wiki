@@ -79,6 +79,7 @@ npm start
 | `ai-helper-agent status` | View run status |
 | `ai-helper-agent paircode` | View the pairing code |
 | `ai-helper-agent config` | View the current configuration |
+| `ai-helper-agent rag status` / `rag install` | Check RAG dependency availability / one-click install |
 | `ai-helper-agent help` | Show help |
 | `ai-helper-agent --version` / `-v` | Show the version number |
 
@@ -107,6 +108,7 @@ The Agent manages its process lifecycle via a PID file (`~/.ai-helper-agent/agen
 - The PID file is written automatically on startup
 - `stop` first tries a graceful shutdown via the API, and falls back to killing the process via the PID file
 - The PID file is cleaned up automatically on normal shutdown
+- **Full process-tree termination**: stopping a command (`/api/exec/stop`) or hitting a timeout cleans up the entire process tree — grandchild processes spawned by `npm` etc. (download / build subtasks) are terminated together, never leaving orphans writing to disk; POSIX signals the process group, Windows uses `taskkill /T`
 
 ---
 
@@ -350,11 +352,12 @@ Config file path: `~/.ai-helper-agent/config.json`
 
 An optional local retrieval-augmented generation (RAG) capability: index documents into a searchable knowledge base so the extension can answer with citation sources.
 
-- **Optional dependency** — availability is auto-detected at Agent startup and exposed via `/api/rag/status`; when dependencies are missing, RAG requests return `503`, and the extension offers one-click install (whitelisted dependencies, progress pollable via `/api/rag/install/status`)
+- **Optional dependency** — availability is auto-detected at Agent startup and exposed via `/api/rag/status`; when dependencies are missing, RAG requests return `503`, and the extension offers one-click install (whitelisted dependencies, progress pollable via `/api/rag/install/status`); installation is also available from the CLI: `aha rag install`
+- **Automatic recovery on startup** — for users who installed the dependencies successfully before: `npm -g` upgrades prune manually-installed packages inside the package directory, so the Agent re-installs them automatically at startup (marked `trigger=auto`) with zero user action; users who never installed successfully are not triggered
 - **Data location** — the knowledge base is stored in `~/.ai-helper-agent/rag/` (overridable with the `AI_HELPER_RAG_ROOT` env var)
-- **Multiple knowledge bases** — create / update / delete knowledge bases, each maintaining its own vector config and statistics
+- **Multiple knowledge bases** — create / update / delete / enable / disable knowledge bases, each maintaining its own vector config and statistics
 - **Multi-format import** — `.txt` `.md` `.json` `.csv` `.html` / PDF / Word (`mammoth`) / PPT (`officeparser`) / Excel; supports text, file (base64), and URL import
-- **Hybrid retrieval** — vector similarity + keyword-hit boosting; for cross-library search, the `topK` quota is split evenly across libraries
+- **Hybrid retrieval** — vector similarity + keyword-hit boosting (mixed Chinese/English keyword extraction); for cross-library search, the `topK` quota is split evenly across libraries
 - **Pluggable vectorization** — a local model by default (`Xenova/bge-small-zh-v1.5`, 512-dim, run locally via `@huggingface/transformers`), or any OpenAI-compatible vector service
 - **Index rebuild** — when a knowledge base's vector space changes, the index is rebuilt in the background (replay in a temp directory → atomic swap-in)
 
@@ -373,6 +376,7 @@ The following endpoints are registered in the authenticated zone (Bearer Token r
 | POST | `/api/rag/collections` | Create a knowledge base |
 | PUT | `/api/rag/collections/{id}` | Update name / description / vector config |
 | DELETE | `/api/rag/collections/{id}` | Delete a knowledge base |
+| POST | `/api/rag/collections/{id}/toggle` | Enable / disable a knowledge base |
 | GET | `/api/rag/collections/{id}/stats` | Document / chunk count statistics |
 | POST | `/api/rag/collections/{id}/ingest` | Ingest text / file / URL |
 | GET | `/api/rag/collections/{id}/ingest/status` | Ingestion progress snapshot |

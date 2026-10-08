@@ -2,7 +2,7 @@
 
 # Core Features
 
-AI Helper provides **30 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
+AI Helper provides **31 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Built-in Tools Reference](Built-in-Tools-EN) · [Architecture Overview](Architecture-EN)
 
@@ -62,7 +62,7 @@ The project uses the **ReAct (Reasoning + Acting)** pattern as its core reasonin
 8. **Parallel tool execution**: tools marked as parallel in the same round run concurrently via `Promise.all`
 9. **Task decomposition**: `plan_task` supports sequential, parallel, and conditional execution strategies; failed subtasks support retry / rollback / continue
 10. **Subtask dispatch**: `dispatch_task` delegates subtasks to other Agents for parallel execution
-11. **Streaming responses**: OpenAI streaming supported, with configurable per-character delay (typewriter effect)
+11. **Streaming responses**: OpenAI streaming (SSE) and DeepSeek thinking supported; replies render word by word in real time
 12. **Clarification mechanism**: shows a clarification dialog when information is incomplete, auto-pauses the loop timer, and supports recommended options
 13. **Multi-level timeouts**: API timeout / tool timeout / overall loop timeout are all independently configurable
 14. **Cancellation control**: the user can cancel the reasoning loop at any time, isolated per session
@@ -82,14 +82,15 @@ Based on the score threshold it automatically decides: pass (≥7), revise (5–
 
 ### 2.3 Context Compression & Token Budget Management
 
+- **Context usage indicator**: shows the live usage percentage below the input box (ring progress + safe / warning / danger color tiers); click to see the four-way breakdown (system prompt, tool definitions, history messages, current input)
+- **Manual context compaction**: one click compacts history messages into an AI-structured summary (persisted per session, undoable until a new message is sent; re-compacting merges the old summary with new messages)
 - **Adaptive token estimation**: Chinese ~1.5 chars/token, English ~4 chars/token
-- **Automatic context window detection**: inferred from the model name (custom mapping supported)
+- **Automatic context window detection**: inferred from the model name (custom mapping supported; 256K default)
 - **Message budget = context window − system prompt − tool definitions − output reserve**
 - **Three-level context pressure monitoring**: safe / warning / critical
 - **Message summarization**: auto-summarizes early messages when pressure reaches critical
 - **Citation compression**: long quotes / selected content auto-compressed into summaries
 - **Token-level truncation**: 70% head + 30% tail + truncation marker
-- **Streaming output config**: configurable per-character render delay (0 = instant)
 
 ### 2.4 Incremental Context Summarization
 
@@ -334,7 +335,7 @@ Create scheduled tasks that automatically run preset instructions at specified t
 - **Scheduling engine**: based on Chrome Alarms; alarms are rebuilt automatically after a Service Worker restart
 - **Management & control**: the management panel supports create / edit / delete / enable / disable / run-now
 - **Run history**: records status, duration, and errors for each run (up to 50 entries)
-- **Failure notification**: a system notification pops up when a background run fails
+- **Desktop notification**: task completion / failure triggers a desktop alert per the "Scheduled task notification" switch (on by default — especially important since background runs have no other alert channel); click the notification to open the side panel
 - **End conditions**: interval tasks support "max run count" and "deadline" for auto-disable
 
 ---
@@ -356,6 +357,17 @@ Create scheduled tasks that automatically run preset instructions at specified t
 - **Session stats**: cumulative consumption and average per round for the current session
 - **Today's stats**: cumulative consumption and call count for today
 - **History**: token usage history for the last 7 days
+
+### 6.3 Desktop Notifications & Completion Feedback
+
+Know the outcome even when tasks run in the background (managed in the options page "Basic" → "Completion feedback" section):
+
+- **Three independent switches**: task completion / failure notifications, scheduled-task notifications, and interaction reminders (when the AI is waiting for confirmation or clarification) — toggle any time in the options page with immediate effect
+- **Task completion / failure notifications**: shown only when the side panel is not visible (no interruption when visible); success notifications auto-dismiss, failures stay until manually closed; clicking a notification opens the side panel and jumps to the corresponding session
+- **Scheduled-task notifications**: scheduled tasks run in the background with no other alert channel, so they always pop up when the switch is on (on by default)
+- **Interaction reminders**: when the reasoning loop is waiting on a sensitive-operation confirmation or clarification, a desktop reminder pops up so a task never gets stuck unnoticed; no interruption while the side panel is visible
+- **Multi-instance dedup**: tab-bound mode can open multiple side-panel instances; notification creation is centralized in the Background (globally unique) and visibility is judged against the instance that started the task, so duplicates never pop up
+- **Completion sound & confetti**: distinct sounds for success / failure and a success confetti animation, each independently switchable
 
 ### File Recycle Bin
 

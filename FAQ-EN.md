@@ -35,8 +35,8 @@ Save multiple config profiles (endpoint / key / model list), then in the side pa
 **Q: How do I enable image recognition?**
 In the options page "**Image Recognition**" tab, enable the global switch; you can optionally configure a separate Vision API Base / Key / Model (if not set, the main config is reused).
 
-**Q: Why is "tool pre-selection" recommended?**
-40+ tool definitions consume a lot of tokens in every request. Pre-selection uses one lightweight API call to narrow the tools to 5–10 relevant ones, **significantly reducing token consumption**. It's off by default; enable it as needed.
+**Q: Do 40+ tools consume a lot of tokens?**
+Several token optimizations are built in and need no configuration: **tool pre-selection** uses one lightweight API call to narrow the 40+ built-in tools down to 5–10 relevant ones, and repeated tool calls within a single reasoning run hit the **result cache** instead of consuming again.
 
 **Q: Does the reflection system slow things down?**
 Reflection is **off by default** (master switch). When enabled, it decides whether to revise / re-run based on thresholds, which adds extra calls but improves answer quality. You can enable only post-reflection if you like.
@@ -66,6 +66,9 @@ Three kinds: one-time (after N minutes / at a specific time), interval (e.g. `30
 **Q: What if the browser closes mid-way through a long task?**
 ReAct automatically saves a **Checkpoint** after each reasoning round. Interrupted task cards show a "**Continue**" button — click it to append a description and resume. Checkpoints are auto-cleaned after 7 days.
 
+**Q: How am I notified when a task finishes?**
+When the side panel that started the task isn't visible (e.g. you're browsing other pages), a **desktop notification** pops up on completion or failure — click it to open the side panel. You're also reminded when the AI needs confirmation or clarification. Scheduled-task notifications always pop up. The related switches live in the "**Basic Settings**" tab, all on by default.
+
 ---
 
 ## Agent Service
@@ -88,7 +91,7 @@ Make sure the Agent service is running (`ai-helper-agent status`), and check whe
 Use `ai-helper-agent start -b` or `aha start -b` for background daemon mode. Use `ai-helper-agent stop` to stop it, and `ai-helper-agent status` to check its status.
 
 **Q: Does the Agent log its operations?**
-Yes. All file reads/writes, command executions, and security events are recorded in audit logs at `~/.ai-helper-agent/logs/` in JSON Lines format, kept for 30 days. Queryable via `/api/logs`.
+Yes. All file reads/writes, command executions, and security events are recorded in audit logs at `~/.ai-helper-agent/logs/` in JSON Lines format, keeping up to 30 log files (a single file over 10MB is auto-cleaned). Queryable via `/api/logs`.
 
 **Q: What's the security policy for command execution?**
 Three tiers: **blacklist** (e.g. `rm -rf /`) is always blocked; **graylist** (e.g. `sudo`, `npm install -g`) requires confirmation; **whitelist** regular commands pass through directly. See **[Agent Service → Security Mechanisms](Agent-Service-EN#security-mechanisms)**.

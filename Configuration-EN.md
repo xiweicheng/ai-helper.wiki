@@ -14,7 +14,7 @@ The options page has **7 tabs**, with a global **Save Configuration** button at 
 
 | Tab | Contents |
 | --- | --- |
-| **Basic** | UI language, provider profiles, API base / key / model, image recognition, system prompt, completion feedback, message timestamps, side panel scope |
+| **Basic** | UI language, provider profiles, API base / key / model, image recognition, system prompt, completion feedback (sound / confetti / desktop notifications), message timestamps, side panel scope |
 | **Reasoning** | ReAct loop parameters, execution log, streaming output |
 | **Reflection** | Three-tier reflection switches |
 | **Toolbar** | Text-selection floating toolbar management |
@@ -63,12 +63,15 @@ Save multiple **provider configuration profiles**; each profile independently re
 
 - **System Prompt**: define the AI assistant's behavior and role (optional; leave empty for the default), with a one-click "Reset to default" button.
 
-### Completion Feedback
+### Completion Feedback & Desktop Notifications
 
 | Parameter | Default | Description |
 | --- | --- | --- |
 | **Play completion sound** | off | Ascending "ding-dong" on success, descending "dong-ding" on failure; not played on user-initiated cancel |
 | **Play confetti animation** | off | Played only when an answer completes successfully; not on failure or cancel |
+| **Desktop notification on task completion / failure** | on | Shown only when the side panel is not visible; success notifications auto-dismiss, failures stay until manually closed; click to open the side panel |
+| **Desktop notification on scheduled-task completion / failure** | on | Scheduled tasks run in the background with no other alert channel, so they always pop up when the switch is on |
+| **Remind me when the AI needs confirmation or clarification** | on | A desktop reminder pops up while the reasoning loop is waiting on your action; no interruption while the side panel is visible; click to open the side panel |
 
 ### Message Timestamp
 
@@ -101,7 +104,7 @@ Controls the behavior of the AI reasoning loop (advanced settings).
 | **Streaming output** | on | — | AI replies render character-by-character in real time; agent command execution also streams; turn off to fall back to one-shot output if you hit compatibility issues |
 | **Streaming tool cards expanded by default** | off | — | When off, tool cards collapse by default showing only title and status; click to expand details |
 
-> 💡 **Note**: clarification waiting time does not count toward the loop timeout (paused). The following parameters **no longer have UI controls and use fixed defaults**: clarification timeout **5 min**, API failure retries **3** (exponential backoff, base delay 1s), tool pre-selection **off** (starts only when the tool count exceeds 10).
+> 💡 **Note**: clarification waiting time does not count toward the loop timeout (paused). The following parameters **no longer have UI controls and use fixed defaults**: clarification timeout **5 min**, API failure retries **3** (exponential backoff, base delay 1s), tool pre-selection **off** (starts only when the tool count exceeds 10), streaming per-character render delay **30ms**.
 
 ---
 
@@ -212,7 +215,7 @@ Connect to an Agent service for file read/write, system command execution, conve
 
 ### IndexedDB Database Design
 
-`ai-helper-db` (v4), seven object stores:
+`ai-helper-db` (v6), eight object stores:
 
 | Store | Purpose |
 | --- | --- |
@@ -221,8 +224,9 @@ Connect to an Agent service for file read/write, system command execution, conve
 | `archivedSessions` | Archived sessions (index: createdAt) |
 | `uiPrototypes` | UI prototypes (index: createdAt, sessionId) |
 | `tokenStats` | Token usage stats (index: timestamp, sessionId) |
-| `reactCheckpoints` | ReAct Checkpoints (7-day TTL auto-expiry) |
-| `bookmarks` | Message bookmarks (index: sessionId, pinned, createdAt) |
+| `reactCheckpoints` | ReAct Checkpoints (index: updatedAt; 7-day TTL auto-expiry) |
+| `bookmarks` | Message bookmarks (index: sessionId, createdAt) |
+| `scheduledTasks` | Scheduled tasks (index: nextRunAt, enabled) |
 
 Supports automatic recovery from transaction failures and auto-migration from legacy `chrome.storage.local`.
 
