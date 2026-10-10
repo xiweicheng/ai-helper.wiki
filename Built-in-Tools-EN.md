@@ -35,7 +35,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 | --- | --- |
 | `page_content` | Get page content (text / html formats, cross-tab extraction supported) |
 | `extract_data` | Extract structured data (table / links / forms / images / metadata, cross-tab supported) |
-| `query_elements` | Extract interactive elements (**recommended first**, returns ref / selector for `interact_element` etc., supports countOnly mode) |
+| `query_elements` | Extract interactive elements as a tree snapshot (**recommended first**; returns ref ids for `interact_element` / `fill_form`; refs expire after page changes, re-query to refresh; supports filterByText / countOnly) |
 | `search_in_page` | Regex search of page text (highlighting supported) |
 | `iframe_content` | Get iframe content (same-origin, nested supported) |
 | `scroll_collect` | Scroll and collect long content (deduplicated aggregation) |
@@ -46,7 +46,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 | Tool | Description |
 | --- | --- |
-| `interact_element` | Page element interaction (click / hover; ref / text / selector locating, **ref preferred**) |
+| `interact_element` | Page element interaction (click / hover / type input; ref / text / selector locating, **ref preferred**) |
 | `drag_drop` | Drag operations (⚠️ experimental, may not work on most pages; use click instead if needed) |
 | `scroll_to` | Scroll to a position / element / text (alignment options supported) |
 | `wait_element` | Wait for an element to appear / disappear (strict visibility detection) |
@@ -59,7 +59,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 | Tool | Description |
 | --- | --- |
-| `fill_form` | Batch form filling (rich-text editors / contenteditable supported) |
+| `fill_form` | Batch form filling (fields accept ref / selector locating; rich-text editors / contenteditable supported) |
 | `keyboard_input` | Keyboard input (bypasses React controlled components) |
 | `file_upload` | File upload (DataTransfer injection) |
 | `select_dropdown` | Dropdown selection (native select + custom components, ref locating supported) |

@@ -33,7 +33,7 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 | --- | --- |
 | `page_content` | 获取页面内容（text / html 格式，支持跨标签页提取） |
 | `extract_data` | 提取结构化数据（table / links / forms / images / metadata，支持跨标签页） |
-| `query_elements` | 提取可交互元素（**推荐优先使用**，返回 ref / selector 供 `interact_element` 等使用，支持 countOnly 模式） |
+| `query_elements` | 提取可交互元素并输出树形快照（**推荐优先使用**，返回 ref 编号供 `interact_element` / `fill_form` 使用；页面变化后 ref 失效，需重新查询；支持 filterByText / countOnly） |
 | `search_in_page` | 正则搜索页面文本（支持高亮） |
 | `iframe_content` | 获取 iframe 内容（同源，支持嵌套） |
 | `scroll_collect` | 滚动收集长内容（去重聚合） |
@@ -44,7 +44,7 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 
 | 工具 | 说明 |
 | --- | --- |
-| `interact_element` | 页面元素交互（click / hover，支持 ref / text / selector 三种定位，**优先 ref**） |
+| `interact_element` | 页面元素交互（click / hover / type 输入，支持 ref / text / selector 三种定位，**优先 ref**） |
 | `drag_drop` | 拖拽操作（⚠️ 实验性，多数网页可能不生效，必要时改用点击） |
 | `scroll_to` | 滚动到指定位置 / 元素 / 文本（支持对齐方式） |
 | `wait_element` | 等待元素出现 / 消失（严格可见性检测） |
@@ -57,7 +57,7 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 
 | 工具 | 说明 |
 | --- | --- |
-| `fill_form` | 批量填表（支持富文本编辑器 / contenteditable） |
+| `fill_form` | 批量填表（字段支持 ref / selector 定位，支持富文本编辑器 / contenteditable） |
 | `keyboard_input` | 键盘输入（绕过 React 受控组件） |
 | `file_upload` | 文件上传（DataTransfer 注入） |
 | `select_dropdown` | 下拉菜单选择（原生 select + 自定义组件，支持 ref 定位） |
