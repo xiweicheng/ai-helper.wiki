@@ -35,7 +35,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 | --- | --- |
 | `page_content` | Get page content (text / html formats, cross-tab extraction supported) |
 | `extract_data` | Extract structured data (table / links / forms / images / metadata, cross-tab supported) |
-| `query_elements` | Extract interactive elements as a tree snapshot (**recommended first**; returns ref ids for `interact_element` / `fill_form`; refs expire after page changes, re-query to refresh; supports filterByText / countOnly) |
+| `query_elements` | Extract interactive elements as a tree snapshot (**recommended first**; returns stable ref ids for `interact_element` / `fill_form`; open overlays lifted to the top, paginate with `page` / `hasMore`; re-query after page changes; supports filterByText / countOnly) |
 | `search_in_page` | Regex search of page text (highlighting supported) |
 | `iframe_content` | Get iframe content (same-origin, nested supported) |
 | `scroll_collect` | Scroll and collect long content (deduplicated aggregation) |
