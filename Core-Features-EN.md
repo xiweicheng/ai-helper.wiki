@@ -83,7 +83,9 @@ Based on the score threshold it automatically decides: pass (≥7), revise (5–
 ### 2.3 Context Compression & Token Budget Management
 
 - **Context usage indicator**: shows the live usage percentage below the input box (ring progress + safe / warning / danger color tiers); click to see the four-way breakdown (system prompt, tool definitions, history messages, current input)
-- **Manual context compaction**: one click compacts history messages into an AI-structured summary (persisted per session, undoable until a new message is sent; re-compacting merges the old summary with new messages)
+- **Manual context compaction**: one click compacts history messages into an AI-structured summary with four fixed sections (task goal / completed & key conclusions / key identifiers / open questions & next steps); the instruction language follows the UI locale (persisted per session, undoable until a new message is sent; re-compacting merges the old summary with new messages)
+- **Semi-automatic threshold compaction** (off by default): once enabled in the memory dropdown, a silent compaction runs before sending when context usage reaches the threshold (85% by default) and at least 4 messages have accumulated since the last compaction; two consecutive failures back off, and **no failure ever blocks sending**
+- **Summary sedimentation into long-term memory** (on by default): a successful compaction stores the summary as cross-session long-term memory (`type: summary`, tags `compaction` + `session:<id>`); re-compacting the same session updates the same `memoryId` instead of piling up entries; when the Agent is not connected this is skipped silently and the summary stays usable in the current session
 - **Adaptive token estimation**: Chinese ~1.5 chars/token, English ~4 chars/token
 - **Automatic context window detection**: inferred from the model name (custom mapping supported; 256K default)
 - **Message budget = context window − system prompt − tool definitions − output reserve**

@@ -397,10 +397,11 @@ Cross-session long-term memory is owned by the Agent: the storage file, the read
 
 - **Data location** — `~/.ai-helper-agent/memory/global-memory.json` (facts + summaries + stats)
 - **Record fields** — `id` / `type` (`fact` or `summary`) / `category` / `content` / `title` / `tags` / `importance` (1–10) / `accessCount` / `lastAccessAt` / `createdAt` / `updatedAt` / `sourceSessionId`
-- **Three injection tiers** — `importance >= 8` is always resident; the rest are injected by value within a 1500-character / 12-item budget; whatever is left surfaces only as tag index lines and the model pulls it with a `recall` call
+- **Three injection tiers** — Tier 1/2 apply to `fact` entries only: `importance >= 8` is always resident and the rest are injected by value within a 1500-character / 12-item budget; `summary` entries are **never injected** and, together with the remaining facts, surface only as tag index lines for the model to pull with a `recall` call
 - **Recall scoring** — keyword hits give `content` +3 / `title` +2 / `tags` +2; a full query (≥ 2 characters) found inside `content` adds +5 and inside `title` adds +3; CJK runs of ≤ 4 characters stay whole, longer runs split into bigrams, latin/digit runs become word tokens, stop words filtered, capped at 30 keywords (zero external dependencies)
 - **Value and eviction** — value = `importance × (1 + ln(accessCount + 1)) × timeDecay` (≤ 7 days 1.0 / ≤ 30 days 0.8 / ≤ 90 days 0.5 / older 0.2); entries dropping below value 10 are evicted by `manage` with `action: compact`
 - **Capacity warning** — `meta.maxFacts` defaults to 50 and `maxSummaries` to 20; hitting 80% makes the `store` response carry a near-limit warning (**nothing is auto-deleted** — cleanup requires an explicit `compact`)
+- **Where summaries come from** — besides explicit `agent_memory` tool calls, the extension's session context compaction sedimentates summaries automatically: `type: summary` / `category: decision` / `importance: 6` / tags `compaction` + `session:<id>`; re-compacting the same session issues an `update` against the same `memoryId` (no new entries), and a sedimentation failure is only logged — the session summary itself is unaffected
 - **Per-session dedup** — the Agent process remembers which memories this conversation already surfaced and flags repeated recall
 - **i18n** — response text is rendered from the request's `Accept-Language`
 
