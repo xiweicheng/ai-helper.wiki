@@ -207,6 +207,10 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | POST | `/api/files/upload` | 文件上传 |
 | POST | `/api/fs/search_files` | 按文件名模式搜索（glob） |
 | POST | `/api/fs/search_content` | 搜索文件内容（rg 优先，Node.js 回退） |
+| POST | `/api/memory/store` | 写入长期记忆（action：add / update / delete） |
+| POST | `/api/memory/recall` | 关键词计分召回（含会话级去重） |
+| POST | `/api/memory/manage` | 记忆审查（`action: review`）/ 压缩淘汰（`action: compact`） |
+| POST | `/api/memory/inject` | 为系统提示词执行三级注入筛选 |
 | POST | `/api/exec` | 执行系统命令 |
 | POST | `/api/exec/stop` | 停止命令执行 |
 | GET | `/api/exec/running` | 运行中的进程列表 |
@@ -382,6 +386,23 @@ enabled: true
 | DELETE | `/api/rag/collections/{id}/documents/{docId}` | 删除文档 |
 | POST | `/api/rag/collections/{id}/search` | 单库检索 |
 | POST | `/api/rag/search` | 跨知识库检索 |
+
+---
+
+## 长期记忆
+
+跨会话长期记忆由 Agent 全权托管：存储文件、读写互斥锁、召回计分、审查淘汰、注入筛选全部在 Agent 进程内完成，插件只转发 `agent_memory` 工具调用（不再走通用文件 API 往返，也不受插件 Service Worker 生命周期影响）。
+
+- **数据位置** —— 记忆存储于 `~/.ai-helper-agent/memory/global-memory.json`（facts + summaries + stats）
+- **记录字段** —— `id` / `type`（`fact` 或 `summary`）/ `category` / `content` / `title` / `tags` / `importance`（1–10）/ `accessCount` / `lastAccessAt` / `createdAt` / `updatedAt` / `sourceSessionId`
+- **三级注入** —— `importance >= 8` 常驻；其余按价值排序在 1500 字符 + 12 条预算内注入；再剩下的只以标签索引行提示，由模型主动 `recall` 拉取
+- **召回计分** —— 命中 `content` +3 / `title` +2 / `tags` +2 / 整句精确匹配 +5；中文不超过 4 字的连续段整段保留、更长拆为 bigram，英文数字整词，停用词过滤，最多 30 个关键词（零外部依赖）
+- **价值与淘汰** —— 价值 = `importance × (1 + ln(accessCount + 1)) × 时间衰减`（≤ 7 天 1.0 / ≤ 30 天 0.8 / ≤ 90 天 0.5 / 更早 0.2）；价值降到 10 以下由 `manage` 的 `compact` 淘汰
+- **容量提醒** —— `meta.maxFacts` 默认 50、`maxSummaries` 默认 20；达到 80% 时 `store` 响应附带接近上限提醒（**不自动删除**，清理需显式 `compact`）
+- **会话去重** —— Agent 进程内记录本次对话已召回的记忆，重复召回时返回已检索过提示
+- **国际化** —— 响应文案按请求 `Accept-Language` 渲染
+
+> 长期记忆需要带 `/api/memory/*` 端点的 Agent 版本。插件**不会**回退到通用文件 API：端点缺失时直接提示升级 Agent；Agent 未连接时记忆能力整体不可用。
 
 ---
 

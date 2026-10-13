@@ -155,11 +155,13 @@ AI Helper has long-term memory that stores and retrieves user information across
 
 - **Memory storage**: the AI auto-detects important information in conversation (preferences, knowledge, decisions) and proactively calls `agent_memory` to store it
 - **Memory types**: fact memories and conversation summaries
-- **Smart retrieval**: search historical memories by keyword, tag, and type
-- **Memory management**: auto-review memory quality (review), merge duplicates (compact), and prune low-value entries
+- **Smart retrieval**: search historical memories by keyword, tag, and type (CJK text split into bigrams, zero external dependencies)
+- **Three injection tiers**: memories with importance >= 8 stay resident in the system prompt; the rest are injected by value within a 1500-character / 12-item budget; whatever is left surfaces only as tag index lines for the model to recall on demand
+- **Memory management**: `review` scores entries and lists candidates by value; `compact` prunes low-value ones (value = importance x access frequency x time decay)
 - **Tag categories**: preferences, knowledge, decisions, custom
 - **Importance scoring**: 1–10, helping the memory system prioritize
-- **Auto-archiving**: max 50 facts and 20 summaries; overflow is auto-compressed and cleaned
+- **Storage location**: the memory file and all processing logic live inside the local Agent process (`~/.ai-helper-agent/memory/global-memory.json`), so long-term memory requires a connected Agent
+- **Capacity warning**: max 50 facts and 20 summaries; writing past 80% returns a reminder, and **nothing is auto-deleted** — cleanup needs an explicit `compact`
 
 ---
 

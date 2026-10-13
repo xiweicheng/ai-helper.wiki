@@ -209,6 +209,10 @@ Config file path: `~/.ai-helper-agent/config.json`
 | POST | `/api/files/upload` | File upload |
 | POST | `/api/fs/search_files` | Search files by name pattern (glob) |
 | POST | `/api/fs/search_content` | Search file content (rg preferred, Node.js fallback) |
+| POST | `/api/memory/store` | Write long-term memory (action: add / update / delete) |
+| POST | `/api/memory/recall` | Keyword-scored memory recall (with per-session dedup) |
+| POST | `/api/memory/manage` | Memory review (`action: review`) / compaction (`action: compact`) |
+| POST | `/api/memory/inject` | Three-tier injection selection for the system prompt |
 | POST | `/api/exec` | Run a system command |
 | POST | `/api/exec/stop` | Stop command execution |
 | GET | `/api/exec/running` | List running processes |
@@ -384,6 +388,23 @@ The following endpoints are registered in the authenticated zone (Bearer Token r
 | DELETE | `/api/rag/collections/{id}/documents/{docId}` | Delete a document |
 | POST | `/api/rag/collections/{id}/search` | Single-library search |
 | POST | `/api/rag/search` | Cross-knowledge-base search |
+
+---
+
+## Long-term Memory
+
+Cross-session long-term memory is owned by the Agent: the storage file, the read-modify-write lock, recall scoring, review/compaction and injection selection all run inside the Agent process. The extension only forwards `agent_memory` tool calls — no generic file-API round-trips, and no dependency on the extension Service Worker staying alive.
+
+- **Data location** — `~/.ai-helper-agent/memory/global-memory.json` (facts + summaries + stats)
+- **Record fields** — `id` / `type` (`fact` or `summary`) / `category` / `content` / `title` / `tags` / `importance` (1–10) / `accessCount` / `lastAccessAt` / `createdAt` / `updatedAt` / `sourceSessionId`
+- **Three injection tiers** — `importance >= 8` is always resident; the rest are injected by value within a 1500-character / 12-item budget; whatever is left surfaces only as tag index lines and the model pulls it with a `recall` call
+- **Recall scoring** — `content` hit +3 / `title` +2 / `tags` +2 / exact whole-sentence match +5; CJK runs of ≤ 4 characters stay whole, longer runs split into bigrams, latin/digit runs become word tokens, stop words filtered, capped at 30 keywords (zero external dependencies)
+- **Value and eviction** — value = `importance × (1 + ln(accessCount + 1)) × timeDecay` (≤ 7 days 1.0 / ≤ 30 days 0.8 / ≤ 90 days 0.5 / older 0.2); entries dropping below value 10 are evicted by `manage` with `action: compact`
+- **Capacity warning** — `meta.maxFacts` defaults to 50 and `maxSummaries` to 20; hitting 80% makes the `store` response carry a near-limit warning (**nothing is auto-deleted** — cleanup requires an explicit `compact`)
+- **Per-session dedup** — the Agent process remembers which memories this conversation already surfaced and flags repeated recall
+- **i18n** — response text is rendered from the request's `Accept-Language`
+
+> Long-term memory requires an Agent build shipping the `/api/memory/*` endpoints. The extension deliberately does **not** fall back to the generic file API: a missing endpoint returns an upgrade hint, and memory is unavailable entirely when the Agent is not connected.
 
 ---
 
