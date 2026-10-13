@@ -396,7 +396,7 @@ enabled: true
 - **数据位置** —— 记忆存储于 `~/.ai-helper-agent/memory/global-memory.json`（facts + summaries + stats）
 - **记录字段** —— `id` / `type`（`fact` 或 `summary`）/ `category` / `content` / `title` / `tags` / `importance`（1–10）/ `accessCount` / `lastAccessAt` / `createdAt` / `updatedAt` / `sourceSessionId`
 - **三级注入** —— `importance >= 8` 常驻；其余按价值排序在 1500 字符 + 12 条预算内注入；再剩下的只以标签索引行提示，由模型主动 `recall` 拉取
-- **召回计分** —— 命中 `content` +3 / `title` +2 / `tags` +2 / 整句精确匹配 +5；中文不超过 4 字的连续段整段保留、更长拆为 bigram，英文数字整词，停用词过滤，最多 30 个关键词（零外部依赖）
+- **召回计分** —— 关键词命中 `content` +3 / `title` +2 / `tags` +2；查询原文（≥ 2 字）出现在 `content` 中再 +5、出现在 `title` 中再 +3；中文不超过 4 字的连续段整段保留、更长拆为 bigram，英文数字整词，停用词过滤，最多 30 个关键词（零外部依赖）
 - **价值与淘汰** —— 价值 = `importance × (1 + ln(accessCount + 1)) × 时间衰减`（≤ 7 天 1.0 / ≤ 30 天 0.8 / ≤ 90 天 0.5 / 更早 0.2）；价值降到 10 以下由 `manage` 的 `compact` 淘汰
 - **容量提醒** —— `meta.maxFacts` 默认 50、`maxSummaries` 默认 20；达到 80% 时 `store` 响应附带接近上限提醒（**不自动删除**，清理需显式 `compact`）
 - **会话去重** —— Agent 进程内记录本次对话已召回的记忆，重复召回时返回已检索过提示
