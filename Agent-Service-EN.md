@@ -209,10 +209,6 @@ Config file path: `~/.ai-helper-agent/config.json`
 | POST | `/api/files/upload` | File upload |
 | POST | `/api/fs/search_files` | Search files by name pattern (glob) |
 | POST | `/api/fs/search_content` | Search file content (rg preferred, Node.js fallback) |
-| POST | `/api/memory/store` | Write long-term memory (action: add / update / delete) |
-| POST | `/api/memory/recall` | Keyword-scored memory recall (with per-session dedup) |
-| POST | `/api/memory/manage` | Memory review (`action: review`) / compaction (`action: compact`) |
-| POST | `/api/memory/inject` | Three-tier injection selection for the system prompt |
 | POST | `/api/exec` | Run a system command |
 | POST | `/api/exec/stop` | Stop command execution |
 | GET | `/api/exec/running` | List running processes |
@@ -223,6 +219,23 @@ Config file path: `~/.ai-helper-agent/config.json`
 | POST | `/api/agent/update` | Update the Agent online |
 | POST | `/api/trash/restore` | Restore a file from the recycle bin |
 | GET | `/api/trash/list` | Recycle bin list |
+
+### Long-term memory (`/api/memory/*`)
+
+Memory extraction, storage and recall all happen inside the agent process (entries live in `~/.ai-helper-agent/memory/global-memory.json`, derived vectors in `memory-vectors.json`); the extension's `tool-memory.js` only forwards requests. These also require the Bearer token.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| POST | `/api/memory/store` | Create / update / delete memory entries (`add` / `update` / `delete`) with type, tags and importance |
+| POST | `/api/memory/recall` | Recall memories: keyword and semantic vector channels fused by rank; returns `tier` (`none` / `remote` / `local`) and `vectorMatched` |
+| POST | `/api/memory/manage` | Memory governance: quality review (`review`), compaction and eviction of low-value entries (`compact`) |
+| POST | `/api/memory/inject` | Assemble the memories injected into the current turn |
+| POST | `/api/memory/reindex` | Rebuild every vector with the current embedding config; returns `skipped: true` when the vector tier is disabled |
+| GET / POST | `/api/memory/embedding-config` | Read / save the semantic recall config; the plaintext API key is **never echoed** (only a `hasApiKey` flag); pass `clearApiKey: true` to clear it explicitly |
+| POST | `/api/memory/test-embedding` | Connectivity probe (8-second timeout); the body may override unsaved draft values |
+| GET | `/api/memory/vector-status` | Read-only status: indexed / total counts, vector fingerprint and staleness, active tier |
+
+> For what each option means and where to set it, see **[Configuration → Memory (Vector Recall) Configuration](Configuration-EN)**.
 
 ### WebSocket
 
@@ -399,6 +412,8 @@ Cross-session long-term memory is owned by the Agent: the storage file, the read
 - **Record fields** — `id` / `type` (`fact` or `summary`) / `category` / `content` / `title` / `tags` / `importance` (1–10) / `accessCount` / `lastAccessAt` / `createdAt` / `updatedAt` / `sourceSessionId`
 - **Three injection tiers** — Tier 1/2 apply to `fact` entries only: `importance >= 8` is always resident and the rest are injected by value within a 1500-character / 12-item budget; `summary` entries are **never injected** and, together with the remaining facts, surface only as tag index lines for the model to pull with a `recall` call
 - **Recall scoring** — keyword hits give `content` +3 / `title` +2 / `tags` +2; a full query (≥ 2 characters) found inside `content` adds +5 and inside `title` adds +3; CJK runs of ≤ 4 characters stay whole, longer runs split into bigrams, latin/digit runs become word tokens, stop words filtered, capped at 30 keywords (zero external dependencies)
+- **Semantic vector channel** — optional: once an embedding is configured and saved in the options page **Memory** tab, recall adds a vector similarity pass and the two channels **fuse by rank** (the semantic tier takes pure top-K with no absolute score floor). Tiers are `none` (vectors off, keywords only) / `remote` (OpenAI-compatible endpoint) / `local` (local model, requires the RAG dependency); when vectors are unusable recall silently falls back to keywords
+- **Derived vectors and rebuilds** — vectors are cached in `memory-vectors.json` beside the memory file; they are derived data and **can be dropped and rebuilt**. They are filed under a fingerprint of source + model + dimensions + prefix, so changing the config requires a `reindex` call — otherwise `vector-status` reports staleness and semantic ranking silently degrades
 - **Value and eviction** — value = `importance × (1 + ln(accessCount + 1)) × timeDecay` (≤ 7 days 1.0 / ≤ 30 days 0.8 / ≤ 90 days 0.5 / older 0.2); entries dropping below value 10 are evicted by `manage` with `action: compact`
 - **Capacity warning** — `meta.maxFacts` defaults to 50 and `maxSummaries` to 20; hitting 80% makes the `store` response carry a near-limit warning (**nothing is auto-deleted** — cleanup requires an explicit `compact`)
 - **Where summaries come from** — besides explicit `agent_memory` tool calls, the extension's session context compaction sedimentates summaries automatically: `type: summary` / `category: decision` / `importance: 6` / tags `compaction` + `session:<id>`; re-compacting the same session issues an `update` against the same `memoryId` (no new entries), and a sedimentation failure is only logged — the session summary itself is unaffected

@@ -10,7 +10,7 @@ This page lists **all configuration items** in the AI Helper options page and th
 
 ## Options Page Tabs at a Glance
 
-The options page has **7 tabs**, with a global **Save Configuration** button at the bottom (shared by all tabs):
+The options page has **8 tabs**, with a global **Save Configuration** button at the bottom (shared by all tabs):
 
 | Tab | Contents |
 | --- | --- |
@@ -21,6 +21,7 @@ The options page has **7 tabs**, with a global **Save Configuration** button at 
 | **Agent** | Local Agent pairing connection |
 | **Toolbox** | MCP Server and Skill management |
 | **Knowledge Base** | RAG knowledge base and Embedding configuration |
+| **Memory** | Long-term memory vectors: embedding source, dimensions, query prefix, index status and rebuild |
 
 ---
 
@@ -181,6 +182,36 @@ Connect to an Agent service for file read/write, system command execution, conve
 
 ---
 
+## Memory (Vector Recall) Configuration
+
+Configures the **semantic vector** source for long-term memory. This tab writes into the **Agent-side `config.json` field `memoryEmbedding`**; the extension reads and writes it over local HTTP.
+
+> ⚠️ The global **Save Configuration** button at the page bottom only stores **extension settings**. This tab must be committed with **Save to Agent** — the two do not affect each other.
+
+Requires a connected **Agent** (a gated guide is shown otherwise). **Local model** additionally requires the RAG dependency, with in-place installation guidance.
+
+| Parameter | Description |
+| --- | --- |
+| **Enable semantic recall** (master switch) | **Off** by default. When on, memory retrieval gains a vector-semantic channel; when off or the vector config is unavailable it falls back to the **keyword channel**. Toggling writes to the agent immediately |
+| **Vector index status** | Read-only card: `indexed n of m`, the **stored vector fingerprint** vs the **current config fingerprint**, and the **active tier**; a mismatch shows a "stale" badge with a rebuild hint. Agents without the status endpoint get their own upgrade message |
+| **Embedding source** | Radio: **Remote service (OpenAI-compatible API)** (default) / **Local model** (reuses the RAG dependency and model cache; the first run downloads the model). Local mode hides every remote field below, keeping only the notice and the rebuild action |
+| **Endpoint** | OpenAI-compatible embedding endpoint, e.g. `https://api.openai.com/v1` |
+| **Model name** | Remote embedding model, e.g. `BAAI/bge-m3` |
+| **API Key** | Stored keys are **never echoed** (the agent only returns a `hasApiKey` flag) and a **blank field means "keep"**, not "clear"; the **Clear stored key** button appears only when a key exists — clearing stops remote semantic recall at once (falling back to keywords) until a new key is saved |
+| **Vector dimensions** | May be left blank (1–8192); "Test connectivity" measures the endpoint and fills the value back, and a hand-entered dimension that disagrees with the endpoint is not silently kept |
+| **Query prefix (queryPrefix)** | Optional; some models need different prefixes for queries vs ingestion (asymmetric retrieval). Blank keeps the embedding provider's default prefix |
+| **Test connectivity** | Calls the embedding endpoint once with the current form (unsaved draft values included); on success shows `{model} returns {dims} dimensions`. **Local mode needs no test** |
+| **Save to Agent** | Writes this tab into the agent `config.json`; source / switch / prefix / dimension changes take effect **immediately, without restarting the agent** |
+| **Rebuild vector index** | Recomputes vectors for every memory with the current config. A confirmation dialog precedes it (measured: about 23 minutes for 41 entries locally, about 2 minutes remote); keep the page open. The result reports indexed count, failed batches and entries exceeding the model token window |
+
+> 💡 **Why a rebuild is required**: vectors are filed under a **fingerprint** built from source + model + dimensions + prefix. After a config change old vectors are incomparable, so semantic recall **degrades silently** (no error, just wrong ranking) — a "stale" badge means the rebuild has not run yet.
+>
+> 💡 **Local mode window**: the local embedding pipeline truncates silently at **512 tokens**, so only the head of an over-long entry is indexed; oversized batches are split automatically, so trust the agent logs for actual timing.
+>
+> 💡 The **+** button in the side panel memory popup (the history-limit dropdown), or `options.html#memory`, both open this tab directly.
+
+---
+
 ## Keyboard Shortcuts
 
 | Shortcut | Function | Platform |
@@ -212,6 +243,8 @@ Connect to an Agent service for file read/write, system command execution, conve
 | Toolbar config | `chrome.storage.local` | Tool list, ordering, domain blocklist |
 | Input history | `chrome.storage.local` | Auto-deduplicated |
 | Cross-restart messages | `chrome.storage.session` | SW restart recovery, background task persistence |
+| Memory vector config | `memoryEmbedding` inside the agent `config.json` | Written by the Memory tab; not stored in the extension |
+| Memories and derived vectors | agent `memory/` directory (`global-memory.json` / `memory-vectors.json`) | Memories are the single source of truth; the vector file can be dropped and rebuilt |
 
 ### IndexedDB Database Design
 

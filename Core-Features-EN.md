@@ -158,6 +158,7 @@ AI Helper has long-term memory that stores and retrieves user information across
 - **Memory storage**: the AI auto-detects important information in conversation (preferences, knowledge, decisions) and proactively calls `agent_memory` to store it
 - **Memory types**: fact memories and conversation summaries
 - **Smart retrieval**: search historical memories by keyword, tag, and type (CJK text split into bigrams, zero external dependencies)
+- **Semantic vector recall** (off by default): configure an embedding in the options page **Memory** tab and a vector channel joins the keyword pass, the two fused by rank; when disabled or unusable recall silently falls back to keywords. Derived vectors are cached in `memory-vectors.json` beside the memory file — droppable and rebuildable, and a config change requires pressing **Rebuild vector index**
 - **Three injection tiers**: memories with importance >= 8 stay resident in the system prompt; the rest are injected by value within a 1500-character / 12-item budget; whatever is left surfaces only as tag index lines for the model to recall on demand
 - **Memory management**: `review` scores entries and lists candidates by value; `compact` prunes low-value ones (value = importance x access frequency x time decay)
 - **Tag categories**: preferences, knowledge, decisions, custom

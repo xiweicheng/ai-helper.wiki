@@ -207,10 +207,6 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | POST | `/api/files/upload` | 文件上传 |
 | POST | `/api/fs/search_files` | 按文件名模式搜索（glob） |
 | POST | `/api/fs/search_content` | 搜索文件内容（rg 优先，Node.js 回退） |
-| POST | `/api/memory/store` | 写入长期记忆（action：add / update / delete） |
-| POST | `/api/memory/recall` | 关键词计分召回（含会话级去重） |
-| POST | `/api/memory/manage` | 记忆审查（`action: review`）/ 压缩淘汰（`action: compact`） |
-| POST | `/api/memory/inject` | 为系统提示词执行三级注入筛选 |
 | POST | `/api/exec` | 执行系统命令 |
 | POST | `/api/exec/stop` | 停止命令执行 |
 | GET | `/api/exec/running` | 运行中的进程列表 |
@@ -221,6 +217,23 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | POST | `/api/agent/update` | 在线更新 Agent |
 | POST | `/api/trash/restore` | 从回收站恢复文件 |
 | GET | `/api/trash/list` | 回收站列表 |
+
+### 长期记忆（`/api/memory/*`）
+
+记忆的提取、存储与召回都在 Agent 进程内完成（条目落在 `~/.ai-helper-agent/memory/global-memory.json`，派生向量缓存 `memory-vectors.json`），扩展端 `tool-memory.js` 只做转发。同样需要 Bearer Token。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/memory/store` | 写入 / 更新 / 删除记忆条目（`add` / `update` / `delete`），带类型、标签与重要性 |
+| POST | `/api/memory/recall` | 召回记忆：关键词通道与语义向量通道融合排序，返回 `tier`（`none` / `remote` / `local`）与 `vectorMatched` |
+| POST | `/api/memory/manage` | 记忆治理：审查质量（`review`）、压缩淘汰低价值记忆（`compact`） |
+| POST | `/api/memory/inject` | 装配本轮对话要注入的记忆内容 |
+| POST | `/api/memory/reindex` | 按当前 embedding 配置重建全部向量；向量档未启用时返回 `skipped: true` |
+| GET / POST | `/api/memory/embedding-config` | 读取 / 保存语义召回配置；明文 API Key **永不回显**，只返回 `hasApiKey`；传 `clearApiKey: true` 显式清除 |
+| POST | `/api/memory/test-embedding` | 探活（8 秒超时保护），请求体可覆盖尚未保存的草稿配置 |
+| GET | `/api/memory/vector-status` | 只读状态：已索引 / 总条数、向量指纹与陈旧判定、生效档位 |
+
+> 各配置项的含义与选项页入口见 **[配置说明 → 记忆（向量召回）配置](Configuration)**。
 
 ### WebSocket
 
@@ -397,6 +410,8 @@ enabled: true
 - **记录字段** —— `id` / `type`（`fact` 或 `summary`）/ `category` / `content` / `title` / `tags` / `importance`（1–10）/ `accessCount` / `lastAccessAt` / `createdAt` / `updatedAt` / `sourceSessionId`
 - **三级注入** —— Tier 1/2 只对 `fact` 生效：`importance >= 8` 常驻，其余按价值排序在 1500 字符 + 12 条预算内注入；`summary` **一律不注入**，与剩下的 facts 一起只以标签索引行提示，由模型主动 `recall` 拉取
 - **召回计分** —— 关键词命中 `content` +3 / `title` +2 / `tags` +2；查询原文（≥ 2 字）出现在 `content` 中再 +5、出现在 `title` 中再 +3；中文不超过 4 字的连续段整段保留、更长拆为 bigram，英文数字整词，停用词过滤，最多 30 个关键词（零外部依赖）
+- **语义向量通道** —— 可选能力：在选项页「记忆」Tab 配置 embedding 并保存后，召回会叠加一路向量语义检索，与关键词通道**按名次融合**（语义档取相似度 top-K，不设绝对分数门槛）；档位分为 `none`（未启用，纯关键词）/ `remote`（OpenAI 兼容端点）/ `local`（本地模型，需 RAG 依赖），向量不可用时静默回落关键词通道，不影响对话
+- **向量派生与重建** —— 向量缓存在记忆文件同目录的 `memory-vectors.json`，由记忆条目派生、**可丢可重建**；按「来源 + 模型 + 维度 + 前缀」拼出的指纹归档，换配置后须调 `reindex` 重建，否则 `vector-status` 判定为陈旧且语义名次静默退化
 - **价值与淘汰** —— 价值 = `importance × (1 + ln(accessCount + 1)) × 时间衰减`（≤ 7 天 1.0 / ≤ 30 天 0.8 / ≤ 90 天 0.5 / 更早 0.2）；价值降到 10 以下由 `manage` 的 `compact` 淘汰
 - **容量提醒** —— `meta.maxFacts` 默认 50、`maxSummaries` 默认 20；达到 80% 时 `store` 响应附带接近上限提醒（**不自动删除**，清理需显式 `compact`）
 - **压缩摘要来源** —— 除 `agent_memory` 工具主动写入外，插件的会话上下文压缩会自动沉淀摘要：`type: summary` / `category: decision` / `importance: 6` / 标签 `compaction` + `session:<会话 ID>`；同一会话重复压缩按 `memoryId` 走 `update`（不新增条目），沉淀失败只记日志，不影响已生成的会话摘要
