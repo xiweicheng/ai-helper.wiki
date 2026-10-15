@@ -83,7 +83,7 @@
 
 如果你也想让 AI 不只是"聊得好"，而是真的"干得了活"——帮你写文档、填表单、管文件、跑命令、维护开源项目，欢迎试试：
 
-- **安装**：Microsoft Edge 扩展商店 或 [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest)
+- **安装**：[Chrome 应用商店](https://chromewebstore.google.com/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/fnolhphogjkdcmnecpeckhjoeofldiac) · [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl) 或 [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest)
 - **开源仓库**：<https://github.com/xiweicheng/ai-helper>
 - **快速上手**：[安装与快速开始](Quick-Start)
 - **更多能力**：[核心功能](Core-Features) · [内建工具](Built-in-Tools) · [代理服务](Agent-Service)

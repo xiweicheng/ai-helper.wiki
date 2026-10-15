@@ -20,11 +20,12 @@ This page walks you through getting AI Helper up and running from scratch: insta
 
 ## 2. Install the Extension
 
-### Option 1: One-click install from the Edge Add-ons Store (recommended)
+### Option 1: One-click install from the extension stores (recommended)
 
-Visit the [Microsoft Edge Add-ons Store](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl) and click "Get".
+- **Chrome users**: visit the [Chrome Web Store](https://chromewebstore.google.com/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/fnolhphogjkdcmnecpeckhjoeofldiac) and click "Add to Chrome".
+- **Edge users**: visit the [Microsoft Edge Add-ons Store](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl) and click "Get".
 
-### Option 2: Download the build package and load manually (Chrome / Chromium users)
+### Option 2: Download the build package and load manually (other Chromium browsers / no store account)
 
 1. Open [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest) and download the latest `ai-helper-*.zip`.
 2. Unzip it into any folder (do not delete it afterwards).

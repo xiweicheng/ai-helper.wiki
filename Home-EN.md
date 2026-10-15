@@ -48,7 +48,7 @@ This Wiki is the project's English documentation center, covering everything fro
 
 ## 🚀 30-Second Quick Experience
 
-1. **Install** — One-click install from the [Microsoft Edge Add-ons Store](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl), or download the package from [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest) and load it in developer mode.
+1. **Install** — One-click install from the [Chrome Web Store](https://chromewebstore.google.com/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/fnolhphogjkdcmnecpeckhjoeofldiac) or the [Microsoft Edge Add-ons Store](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl), or download the package from [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest) and load it in developer mode.
 2. **Open the side panel** — Press `Ctrl+Shift+Y` / `Cmd+Shift+Y`, or click the extension icon.
 3. **Enter your API Key** — In the options page "Basic Settings"; any OpenAI-compatible endpoint works, with a DeepSeek preset built in by default.
 4. **(Optional) Unlock local capabilities** — Run `npm install -g ai-helper-agent && aha start -b`, then enter the pairing code in the "Agent" tab of the options page.
@@ -71,6 +71,7 @@ This Wiki is the project's English documentation center, covering everything fro
 - **Full technical documentation (web)**: <https://xiweicheng.github.io/ai-helper/>
 - **Discussions**: <https://github.com/xiweicheng/ai-helper/discussions>
 - **Issue tracker**: <https://github.com/xiweicheng/ai-helper/issues>
+- **Chrome Web Store**: <https://chromewebstore.google.com/detail/fnolhphogjkdcmnecpeckhjoeofldiac>
 - **Microsoft Edge Add-ons Store**: <https://microsoftedge.microsoft.com/addons/detail/kabhmgfbkhpbfhhnokaafhkdbckeipcl>
 - **Agent service (NPM)**: `npm install -g ai-helper-agent`
 

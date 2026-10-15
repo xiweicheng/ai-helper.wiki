@@ -18,11 +18,12 @@
 
 ## 2. 安装扩展
 
-### 方式一：Edge 扩展商店一键安装（推荐）
+### 方式一：扩展商店一键安装（推荐）
 
-直接访问 [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl)，点击「获取」即可。
+- **Chrome 用户**：访问 [Chrome 应用商店](https://chromewebstore.google.com/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/fnolhphogjkdcmnecpeckhjoeofldiac)，点击「添加至 Chrome」即可。
+- **Edge 用户**：访问 [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl)，点击「获取」即可。
 
-### 方式二：下载构建包手动加载（Chrome / Chromium 用户）
+### 方式二：下载构建包手动加载（其他 Chromium 浏览器 / 无商店账号）
 
 1. 打开 [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest)，下载最新的 `ai-helper-*.zip`。
 2. 解压到任意文件夹（后续请勿删除）。

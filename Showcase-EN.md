@@ -83,7 +83,7 @@ This isn't a demo video; it's a real execution log. Here's the timeline.
 
 If you want an AI that doesn't just "chat well" but actually "gets things done" — writing docs, filling forms, managing files, running commands, maintaining open-source projects — give it a try:
 
-- **Install**: Microsoft Edge Add-ons or [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest)
+- **Install**: [Chrome Web Store](https://chromewebstore.google.com/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/fnolhphogjkdcmnecpeckhjoeofldiac) · [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl) or [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest)
 - **Repo**: <https://github.com/xiweicheng/ai-helper>
 - **Get started**: [Quick Start](Quick-Start-EN)
 - **More capabilities**: [Core Features](Core-Features-EN) · [Built-in Tools](Built-in-Tools-EN) · [Agent Service](Agent-Service-EN)

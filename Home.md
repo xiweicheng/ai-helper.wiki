@@ -46,7 +46,7 @@
 
 ## 🚀 30 秒快速体验
 
-1. **安装** —— 从 [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl) 一键安装，或从 [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest) 下载安装包后以开发者模式加载。
+1. **安装** —— 从 [Chrome 应用商店](https://chromewebstore.google.com/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/fnolhphogjkdcmnecpeckhjoeofldiac) 或 [Microsoft Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl) 一键安装，或从 [GitHub Releases](https://github.com/xiweicheng/ai-helper/releases/latest) 下载安装包后以开发者模式加载。
 2. **打开侧边栏** —— 按 `Ctrl+Shift+Y` / `Cmd+Shift+Y`，或点击扩展图标。
 3. **填入 API Key** —— 选项页「基础设置」，任意 OpenAI 兼容端点均可，默认内置 DeepSeek 预设。
 4. **（可选）解锁本地能力** —— 运行 `npm install -g ai-helper-agent && aha start -b`，在选项页「Agent」填入配对码。
@@ -69,6 +69,7 @@
 - **完整技术文档（网页版）**：<https://xiweicheng.github.io/ai-helper/>
 - **讨论组**：<https://github.com/xiweicheng/ai-helper/discussions>
 - **问题反馈**：<https://github.com/xiweicheng/ai-helper/issues>
+- **Chrome 应用商店**：<https://chromewebstore.google.com/detail/fnolhphogjkdcmnecpeckhjoeofldiac>
 - **Microsoft Edge 扩展商店**：<https://microsoftedge.microsoft.com/addons/detail/kabhmgfbkhpbfhhnokaafhkdbckeipcl>
 - **Agent 服务（NPM）**：`npm install -g ai-helper-agent`
 
