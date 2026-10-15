@@ -21,7 +21,7 @@ The options page has **8 tabs**, with a global **Save Configuration** button at 
 | **Agent** | Local Agent pairing connection |
 | **Toolbox** | MCP Server and Skill management |
 | **Knowledge Base** | RAG knowledge base and Embedding configuration |
-| **Memory** | Long-term memory vectors: embedding source, dimensions, query prefix, index status and rebuild |
+| **Memory** | Long-term memory vectors (embedding source, dimensions, query prefix, index status and rebuild) + browsing and managing memory entries |
 
 ---
 
@@ -208,7 +208,30 @@ Requires a connected **Agent** (a gated guide is shown otherwise). **Local model
 >
 > 💡 **Local mode window**: the local embedding pipeline truncates silently at **512 tokens**, so only the head of an over-long entry is indexed; oversized batches are split automatically, so trust the agent logs for actual timing.
 >
-> 💡 The **+** button in the side panel memory popup (the history-limit dropdown), or `options.html#memory`, both open this tab directly.
+> 💡 The **+** button in the side panel memory popup (the history-limit dropdown), or `options.html#memory`, both open this tab directly. The bottom of the same tab also lets you browse and manage **memory entries** - see the next section.
+
+---
+
+## Memory Entry Management
+
+At the bottom of the same **Memory** tab you can view and edit the **agent-side persisted memory entries** (source of truth: `~/.ai-helper-agent/memory/global-memory.json`). It removes the black box where high-value memories sit in the system prompt while you can neither see nor fix them: correcting one no longer means asking the model to recall the ID first, and no longer means hand-editing the JSON (which leaves stale vector cache behind pointing at the old entry).
+
+Requires a **connected agent**. On an agent too old to expose `manage` the panel says so plainly and asks you to upgrade and restart, instead of spinning on "Loading".
+
+| Area | Notes |
+| --- | --- |
+| **Entry list** | Each row shows a type badge (fact / summary), the content (clamped to two lines, click to expand), importance, the **value score**, created date, last access with access count, and tags. Low-value candidates get a pale yellow highlight. The list scrolls inside its own height limit, so a long list never stretches the page |
+| **Refresh** | Re-fetches every entry. The list reads `manage` → `review` (a read-only enumeration) and **does not** record an access, so normal recall from the side panel stays untouched |
+| **Search box** | Filters content / title / category / tags client side, instantly, without another request |
+| **Type filter** | All types / Facts / Summaries |
+| **Sort** | Created (newest first, default) / Importance (high → low) / Value (high → low) / Value (low → high, the cleanup view). Also purely client side, and composes with search and the type filter |
+| **Edit** | The dialog changes **content**, **importance (1-10)** and **tags** (comma or ideographic-comma separated; clearing the field clears the tags); type and category are read-only. After saving, the agent re-embeds that entry from its new content in the background (only when semantic recall is enabled; failures are logged, never blocking the save) |
+| **Delete** | Deletes a single entry behind a confirmation; its vector cache is dropped with it. Not recoverable |
+| **Low-value banner + Compact now** | Lists entries scoring below **10**; the button evicts them in bulk after a confirmation naming the count and the threshold, then reports how many facts and summaries were removed |
+
+> 💡 **Nothing to do with the bottom "Save" button**: editing, deleting and compacting are written to the agent the moment you confirm them - the page-level **Save Settings** button neither submits nor is needed for them.
+>
+> 💡 The **value score** is computed by the agent as importance x access frequency x time decay and is read-only here; to raise an entry's ranking, change its importance.
 
 ---
 
@@ -244,7 +267,7 @@ Requires a connected **Agent** (a gated guide is shown otherwise). **Local model
 | Input history | `chrome.storage.local` | Auto-deduplicated |
 | Cross-restart messages | `chrome.storage.session` | SW restart recovery, background task persistence |
 | Memory vector config | `memoryEmbedding` inside the agent `config.json` | Written by the Memory tab; not stored in the extension |
-| Memories and derived vectors | agent `memory/` directory (`global-memory.json` / `memory-vectors.json`) | Memories are the single source of truth; the vector file can be dropped and rebuilt |
+| Memories and derived vectors | agent `memory/` directory (`global-memory.json` / `memory-vectors.json`) | Memories are the single source of truth; the vector file can be dropped and rebuilt. The entry manager at the bottom of the Memory tab edits them in place |
 
 ### IndexedDB Database Design
 

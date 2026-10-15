@@ -415,6 +415,7 @@ enabled: true
 - **价值与淘汰** —— 价值 = `importance × (1 + ln(accessCount + 1)) × 时间衰减`（≤ 7 天 1.0 / ≤ 30 天 0.8 / ≤ 90 天 0.5 / 更早 0.2）；价值降到 10 以下由 `manage` 的 `compact` 淘汰
 - **容量提醒** —— `meta.maxFacts` 默认 50、`maxSummaries` 默认 20；达到 80% 时 `store` 响应附带接近上限提醒（**不自动删除**，清理需显式 `compact`）
 - **压缩摘要来源** —— 除 `agent_memory` 工具主动写入外，插件的会话上下文压缩会自动沉淀摘要：`type: summary` / `category: decision` / `importance: 6` / 标签 `compaction` + `session:<会话 ID>`；同一会话重复压缩按 `memoryId` 走 `update`（不新增条目），沉淀失败只记日志，不影响已生成的会话摘要
+- **图形化入口** —— 选项页「记忆」Tab 底部的条目管理区不发明新接口，直接复用 `manage`（`review` / `compact`）与 `store`（`update` / `delete`）：列表走只读的 `review`（不会产生 `accessCount` 记录，也不受会话去重缓存影响）；编辑走 `update`，后台重算该条向量；删除与压缩会同步 `dropVectors` 并从会话召回缓存摘除，不留指向已删条目的孤儿向量
 - **会话去重** —— Agent 进程内记录本次对话已召回的记忆，重复召回时返回已检索过提示
 - **国际化** —— 响应文案按请求 `Accept-Language` 渲染
 
