@@ -141,8 +141,18 @@ All file operations are restricted to the whitelisted directories in `allowedPat
 | `rm -rf ...` | Recursive forced deletion |
 | `git push --force` | Force push |
 | `shutdown/reboot` | Shutdown / reboot |
+| `doas ...`, `runas /user: ...` | Privilege escalation equivalents of `sudo` |
+| `Remove-Item -Recurse/-Force` | PowerShell recursive / forced deletion |
+| `pwsh -EncodedCommand ...` | Execute a base64-encoded PowerShell script |
 
 **Whitelist** — regular commands, allowed directly.
+
+> ⚖️ **Per-segment evaluation**: the lists are not matched against the start of the command string only. Each command is first expanded into several "sub-command scopes" and checked segment by segment, keeping the strictest verdict:
+> splitting on shell control operators (`&&`, `||`, `;`, pipes, `&`, newlines), stripping environment-variable prefixes and wrapper commands (`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs`, …),
+> recursively unwrapping interpreter payloads (`bash -c`, `python -c`, `cmd /c`, `powershell -Command` / `-EncodedCommand`), and pulling out the inside of `$()` and backticks.
+> So `cd /tmp && sudo apt install foo`, `echo 1234 | sudo -S ...`, `nohup sudo ...` and `bash -c "rm -rf /"` cannot escape confirmation / blocking,
+> while text inside quotes is not mistaken for a command (`grep -c "sudo rm -rf /" notes.txt` still runs directly). Evaluation can only get stricter, never looser.
+> Known limit: variable-indirect execution (`S=rm; $S -rf ./x`) cannot be classified statically and is not handled at this layer.
 
 ### Authentication
 

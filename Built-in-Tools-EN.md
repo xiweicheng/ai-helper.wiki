@@ -185,11 +185,15 @@ The following tools show a confirmation dialog before operating (**5-minute time
 
 > 💡 **Queuing & when the clock starts**: parallel subtasks can raise several confirmations / clarifications at once. Both dialog kinds share a **single-modal gate** and are displayed **one at a time in FIFO order** (the visible dialog tells you "+N other waiting"), so nothing can cover another dialog's buttons. The timeout countdown only starts once an item is **actually displayed** — queued requests burn no time, so you can never be denied without ever seeing the dialog. If the side panel is closed or the dialog cannot be delivered, the operation fails **closed** immediately instead of waiting out the 5 minutes.
 
+> 💡 **Approval scope lives only as long as what it was granted for**: "Allow Once" approves that single command; "Allow for This Task" remembers the approval only inside the current task run — it is revoked both when the run finishes and when the next task starts, so it never carries over to later tasks. Parallel commands are settled one by one per `toolCallId`, so clicking "Allow Once" on one never approves the others.
+
 ### Agent Command Execution Three-Tier Security
 
 1. **Blacklist** (always blocked): `rm -rf /`, `mkfs.*`, fork bombs, curl-to-shell pipes, etc.
-2. **Graylist** (requires confirmation): `sudo`, `npm install -g`, `chmod -R 777`, `git push --force`, etc.
+2. **Graylist** (requires confirmation): `sudo` / `doas`, `npm install -g`, `chmod -R 777`, `git push --force`, `rm -rf <relative path>`, etc.
 3. **Whitelist** (allowed directly): regular commands
+
+> The lists are evaluated **segment by segment**: chained commands, environment-variable prefixes, wrappers such as `nohup` / `env`, interpreter payloads (`bash -c`, `cmd /c`, `powershell -Command`) and the inside of `$()` are each checked separately, so `cd /tmp && sudo ...` requires confirmation too. See **[Agent Service → Tiered command control](Agent-Service-EN#tiered-command-control)**.
 
 ---
 

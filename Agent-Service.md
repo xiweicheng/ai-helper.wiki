@@ -139,8 +139,18 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | `rm -rf ...` | 递归强制删除 |
 | `git push --force` | 强制推送 |
 | `shutdown/reboot` | 关机 / 重启 |
+| `doas ...`、`runas /user: ...` | sudo 的同类提权方式 |
+| `Remove-Item -Recurse/-Force` | PowerShell 递归 / 强制删除 |
+| `pwsh -EncodedCommand ...` | 执行 base64 编码的 PowerShell 脚本 |
 
 **白名单** —— 常规命令，直接放行。
+
+> ⚖️ **逐段判定**：名单不只检查命令串开头。一条命令会先展开成多个「子命令范围」后逐段送检，取最严结果：
+> shell 控制符拆段（`&&`、`||`、`;`、管道、`&`、换行）、环变量前缀与前缀包装器剥壳（`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs` 等）、
+> 解释器内联载荷递归解开（`bash -c`、`python -c`、`cmd /c`、`powershell -Command` / `-EncodedCommand`）、`$()` 与反引号内部单独取出。
+> 因此 `cd /tmp && sudo apt install foo`、`echo 1234 | sudo -S ...`、`nohup sudo ...`、`bash -c "rm -rf /"` 均不能逃过确认 / 拦截；
+> 而引号内的文本不会被误伤（`grep -c "sudo rm -rf /" notes.txt` 依旧直接放行）。判定只会变严不会变宽。
+> 已知边界：变量间接执行（`S=rm; $S -rf ./x`）静态无法分类，不在这一层处理。
 
 ### 认证机制
 
