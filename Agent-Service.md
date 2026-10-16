@@ -116,6 +116,8 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 
 所有文件操作限制在配置的 `allowedPaths` 白名单目录内。通过 `realpath` 解析防止符号链接绕过，确保物理路径安全。
 
+> 注：沙箱作用于**文件类工具**（读写 / 删除 / 移动）；命令执行走下面的分级名单，不经过 `allowedPaths` 判定。
+
 ### 命令分级管控
 
 **黑名单** —— 直接拦截，不可绕过：
@@ -123,9 +125,9 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | 类型 | 示例 |
 | --- | --- |
 | 磁盘破坏 | `rm -rf /`、`mkfs.*`、`dd if=... of=/dev/...` |
+| 递归删除关键系统目录 | `rm -rf /usr`、`/var`、`/bin`、`/sbin`、`/lib`、`/boot`、`/opt`、`/root`、`/System`、`/Library` |
 | 系统文件覆盖 | `> /etc/passwd`、`> /etc/shadow` |
 | 恶意管道执行 | `curl ... \| bash`、`git clone ... \| sh` |
-| Shell 注入 | 反引号、`$()`、`${}` 命令替换 |
 | Fork bomb | `:(){ :\|:& };:` |
 
 **灰名单** —— 需要用户确认后才执行：
@@ -135,13 +137,20 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | `sudo ...` | 需要管理员权限 |
 | `npm install -g ...` | 全局安装包 |
 | `pip install/uninstall` | Python 包管理 |
-| `chmod -R 777` | 递归修改权限 |
-| `rm -rf ...` | 递归强制删除 |
+| `chmod -R 777`、`chmod 000`、`chmod a-rwx` | 修改权限致文件不可用 |
+| `chown ...` | 修改文件属主 |
+| `rm -rf ...`（含 `rm -r -f`、`rm --recursive --force`，相对与绝对路径均算） | 递归强制删除 |
+| `dd of=...`（写普通文件） | 裸写文件内容 |
+| `shred`、`truncate -s 0` / `--size=0` | 销毁 / 清空文件 |
+| `curl`、`wget`、`nc`、`telnet`、`ssh`、`scp` | 向外发起网络连接 |
+| `kill`、`pkill`、`killall` | 结束进程 |
+| `systemctl`、`launchctl`、`crontab`、`sysctl` | 系统服务 / 计划任务 / 内核参数 |
 | `git push --force` | 强制推送 |
 | `shutdown/reboot` | 关机 / 重启 |
 | `doas ...`、`runas /user: ...` | sudo 的同类提权方式 |
 | `Remove-Item -Recurse/-Force` | PowerShell 递归 / 强制删除 |
 | `pwsh -EncodedCommand ...` | 执行 base64 编码的 PowerShell 脚本 |
+| 反引号、`$()` 命令替换 | 静态看不出替换结果流向哪里 |
 
 **白名单** —— 常规命令，直接放行。
 
@@ -149,8 +158,15 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 > shell 控制符拆段（`&&`、`||`、`;`、管道、`&`、换行）、环变量前缀与前缀包装器剥壳（`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs` 等）、
 > 解释器内联载荷递归解开（`bash -c`、`python -c`、`cmd /c`、`powershell -Command` / `-EncodedCommand`）、`$()` 与反引号内部单独取出。
 > 因此 `cd /tmp && sudo apt install foo`、`echo 1234 | sudo -S ...`、`nohup sudo ...`、`bash -c "rm -rf /"` 均不能逃过确认 / 拦截；
-> 而引号内的文本不会被误伤（`grep -c "sudo rm -rf /" notes.txt` 依旧直接放行）。判定只会变严不会变宽。
-> 已知边界：变量间接执行（`S=rm; $S -rf ./x`）静态无法分类，不在这一层处理。
+> 而引号内的**普通文本**不会被误伤（`grep -c "sudo rm -rf /" notes.txt` 依旧直接放行）；但引号里**嵌了替换**时会逐层取出内层命令（`bash -c "echo \`rm -rf /\`"`、`echo "text $(sudo id) text"` 仍能命中黑名单 / 灰名单）。判定只会变严不会变宽。
+>
+> 🔍 **命令替换只拦「语法可疑」，不当「效果危险」**：这一项特征单独享有一层只读豁免——
+> 头命令属于 `echo` / `printf` / `cat` / `ls` / `pwd` / `cd` / `whoami` / `test` 这类不落盘的只读类时，
+> 不会因为后面带了 `$(…)` 就整串一票否决（`pwd; echo $(date +%s)`、`cd /tmp && echo \`ls\`` 直接放行）。
+> 替换出现在赋值右侧（`a=$(echo hi)`）、内联载荷里（`bash -c 'echo $(echo hi)'`）或引号参数里（`git commit -m "feat: $(date)"`）时仍要确认；
+> 替换**内部**的命令照常送黑白名单，所以 `echo $(sudo id)` 该确认、`cd /tmp && echo \`rm -rf /\`` 该拦仍然拦住。豁免只覆盖替换这一项特征，黑名单与其余灰名单条目不享豁免。
+>
+> 已知边界：变量间接执行（`S=rm; $S -rf ./x`）、脚本文件正文内容、以及「读取即外泄」（`cat /etc/passwd`）静态无法分类，不在这一层处理。
 
 ### 认证机制
 

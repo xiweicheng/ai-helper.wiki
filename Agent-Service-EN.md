@@ -118,6 +118,8 @@ The Agent manages its process lifecycle via a PID file (`~/.ai-helper-agent/agen
 
 All file operations are restricted to the whitelisted directories in `allowedPaths`. `realpath` resolution prevents symlink bypasses, ensuring physical path safety.
 
+> Note: the sandbox applies to **file tools** (read / write / delete / move). Command execution goes through the tiered lists below and does **not** pass the `allowedPaths` check.
+
 ### Tiered command control
 
 **Blacklist** — blocked directly, cannot be bypassed:
@@ -125,9 +127,9 @@ All file operations are restricted to the whitelisted directories in `allowedPat
 | Type | Examples |
 | --- | --- |
 | Disk destruction | `rm -rf /`, `mkfs.*`, `dd if=... of=/dev/...` |
+| Recursive delete of critical system dirs | `rm -rf /usr`, `/var`, `/bin`, `/sbin`, `/lib`, `/boot`, `/opt`, `/root`, `/System`, `/Library` |
 | System file overwrite | `> /etc/passwd`, `> /etc/shadow` |
 | Malicious pipe execution | `curl ... \| bash`, `git clone ... \| sh` |
-| Shell injection | backticks, `$()`, `${}` command substitution |
 | Fork bomb | `:(){ :\|:& };:` |
 
 **Graylist** — requires user confirmation before execution:
@@ -137,13 +139,20 @@ All file operations are restricted to the whitelisted directories in `allowedPat
 | `sudo ...` | Requires admin privileges |
 | `npm install -g ...` | Global package install |
 | `pip install/uninstall` | Python package management |
-| `chmod -R 777` | Recursive permission change |
-| `rm -rf ...` | Recursive forced deletion |
+| `chmod -R 777`, `chmod 000`, `chmod a-rwx` | Permission change that renders a file unusable |
+| `chown ...` | Change file owner |
+| `rm -rf ...` (incl. `rm -r -f`, `rm --recursive --force`; relative and absolute paths alike) | Recursive forced deletion |
+| `dd of=...` (writing a normal file) | Raw overwrite of file contents |
+| `shred`, `truncate -s 0` / `--size=0` | Destroy / empty a file |
+| `curl`, `wget`, `nc`, `telnet`, `ssh`, `scp` | Outbound network connection / data-exfiltration surface |
+| `kill`, `pkill`, `killall` | Terminate processes |
+| `systemctl`, `launchctl`, `crontab`, `sysctl` | System service / scheduled jobs / kernel parameters |
 | `git push --force` | Force push |
 | `shutdown/reboot` | Shutdown / reboot |
 | `doas ...`, `runas /user: ...` | Privilege escalation equivalents of `sudo` |
 | `Remove-Item -Recurse/-Force` | PowerShell recursive / forced deletion |
 | `pwsh -EncodedCommand ...` | Execute a base64-encoded PowerShell script |
+| backticks, `$()` command substitution | Statically unclear where the substituted result flows |
 
 **Whitelist** — regular commands, allowed directly.
 
@@ -151,8 +160,14 @@ All file operations are restricted to the whitelisted directories in `allowedPat
 > splitting on shell control operators (`&&`, `||`, `;`, pipes, `&`, newlines), stripping environment-variable prefixes and wrapper commands (`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs`, …),
 > recursively unwrapping interpreter payloads (`bash -c`, `python -c`, `cmd /c`, `powershell -Command` / `-EncodedCommand`), and pulling out the inside of `$()` and backticks.
 > So `cd /tmp && sudo apt install foo`, `echo 1234 | sudo -S ...`, `nohup sudo ...` and `bash -c "rm -rf /"` cannot escape confirmation / blocking,
-> while text inside quotes is not mistaken for a command (`grep -c "sudo rm -rf /" notes.txt` still runs directly). Evaluation can only get stricter, never looser.
-> Known limit: variable-indirect execution (`S=rm; $S -rf ./x`) cannot be classified statically and is not handled at this layer.
+> while **plain text** inside quotes is not mistaken for a command (`grep -c "sudo rm -rf /" notes.txt` still runs directly); but a substitution **nested inside quotes** is unwrapped layer by layer (`bash -c "echo \`rm -rf /\`"`, `echo "text $(sudo id) text"` still hit the blacklist / graylist). Evaluation can only get stricter, never looser.
+>
+> 🔍 **Command substitution is blocked for "suspicious syntax", not for a "dangerous effect"**: this one feature carries a read-only exemption —
+> when the head command is a non-writing read-only one like `echo` / `printf` / `cat` / `ls` / `pwd` / `cd` / `whoami` / `test`, it is not rejected wholesale just because a `$(…)` follows (`pwd; echo $(date +%s)`, `cd /tmp && echo \`ls\`` run directly).
+> A substitution on the right-hand side of an assignment (`a=$(echo hi)`), inside an interpreter payload (`bash -c 'echo $(echo hi)'`) or inside a quoted argument (`git commit -m "feat: $(date)"`) still requires confirmation;
+> the commands **inside** a substitution are still sent through the black/gray lists, so `echo $(sudo id)` is confirmed and `cd /tmp && echo \`rm -rf /\`` is still blocked. The exemption covers only this substitution feature — the blacklist and every other graylist entry get no exemption.
+>
+> Known limits: variable-indirect execution (`S=rm; $S -rf ./x`), the body content of script files, and "read-equals-exfiltration" (`cat /etc/passwd`) cannot be classified statically and are not handled at this layer.
 
 ### Authentication
 
