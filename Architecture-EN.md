@@ -184,7 +184,7 @@ ai-helper/
 │   │   ├── agent-manager.js / agent-store.js / agent-at-selector.js
 │   │   ├── page-selector.js / token-stats-panel.js
 │   │   ├── session-manager.js / session-manager-ui.js
-│   │   ├── clarify-dialog.js / confirm-dialog.js / ui-prototype.js
+│   │   ├── clarify-dialog.js / confirm-dialog.js / interaction-gate.js / ui-prototype.js
 │   │   ├── message-toc.js / input-history.js / image-preview.js
 │   │   ├── file-extract.js / skill-selector.js / export-import.js
 │   │   ├── execution-log-render.js / workspace-manager.js / workspace-panel.js

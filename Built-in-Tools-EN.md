@@ -128,7 +128,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 | Tool | Description |
 | --- | --- |
-| `clarify_question` | Show a clarification dialog (recommended options, countdown, audio alert) |
+| `clarify_question` | Show a clarification dialog (recommended options, countdown, audio alert; concurrent requests are queued and shown one at a time) |
 | `plan_task` | Complex task decomposition planning (parallel / sequential / conditional execution) |
 | `preview_ui` | UI prototype preview and management (preview / get actions) |
 | `search_chats` | Search conversation memory (current session / all historical sessions) |
@@ -178,10 +178,12 @@ After connecting a third-party tool server via the MCP protocol, its tools are *
 
 ## Sensitive-Tool Safety Confirmation
 
-The following tools show a confirmation dialog before operating (**30-second timeout auto-rejects**, can be disabled globally):
+The following tools show a confirmation dialog before operating (**5-minute timeout auto-rejects**, gated by the `reactConfig.toolConfirmationEnabled` master switch; when off, sensitive operations run without asking):
 
 - `manage_tab` (close action), `download_file`, `manage_cookies`, `clear_data`
 - `agent_file` (delete action), `agent_exec`
+
+> 💡 **Queuing & when the clock starts**: parallel subtasks can raise several confirmations / clarifications at once. Both dialog kinds share a **single-modal gate** and are displayed **one at a time in FIFO order** (the visible dialog tells you "+N other waiting"), so nothing can cover another dialog's buttons. The timeout countdown only starts once an item is **actually displayed** — queued requests burn no time, so you can never be denied without ever seeing the dialog. If the side panel is closed or the dialog cannot be delivered, the operation fails **closed** immediately instead of waiting out the 5 minutes.
 
 ### Agent Command Execution Three-Tier Security
 
