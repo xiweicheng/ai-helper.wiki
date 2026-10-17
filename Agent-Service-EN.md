@@ -157,10 +157,14 @@ All file operations are restricted to the whitelisted directories in `allowedPat
 **Whitelist** — regular commands, allowed directly.
 
 > ⚖️ **Per-segment evaluation**: the lists are not matched against the start of the command string only. Each command is first expanded into several "sub-command scopes" and checked segment by segment, keeping the strictest verdict:
-> splitting on shell control operators (`&&`, `||`, `;`, pipes, `&`, newlines), stripping environment-variable prefixes and wrapper commands (`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs`, …),
+> splitting on shell control operators (`&&`, `||`, `;`, pipes, `&`, newlines), stripping environment-variable prefixes and wrapper commands (`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs`, plus the privilege prefixes `sudo` / `doas`),
 > recursively unwrapping interpreter payloads (`bash -c`, `python -c`, `cmd /c`, `powershell -Command` / `-EncodedCommand`), and pulling out the inside of `$()` and backticks.
 > So `cd /tmp && sudo apt install foo`, `echo 1234 | sudo -S ...`, `nohup sudo ...` and `bash -c "rm -rf /"` cannot escape confirmation / blocking,
 > while **plain text** inside quotes is not mistaken for a command (`grep -c "sudo rm -rf /" notes.txt` still runs directly); but a substitution **nested inside quotes** is unwrapped layer by layer (`bash -c "echo \`rm -rf /\`"`, `echo "text $(sudo id) text"` still hit the blacklist / graylist). Evaluation can only get stricter, never looser.
+>
+> 🔒 **Privilege prefixes are not a downgrade pass**: `sudo` / `doas` are peeled layer by layer before the check, so `sudo rm -rf /usr`, `sudo mkfs`, `sudo dd of=/dev/sda`, `sudo sh -c "rm -rf /usr"` and `curl … | sudo sh` stay `deny` (they no longer drop to confirmation just for wearing a `sudo` coat); peeling keeps the `sudo …` intermediate form, so `nohup sudo apt install foo` still needs confirmation.
+> Redirects overwriting system files are no longer line-start-only (`echo x > /etc/passwd` is `deny` too); path spellings are normalized (`rm -rf //usr`, `rm -rf /.//usr` equal `/usr`, same `deny`).
+> The blacklist "change root permissions / ownership" only targets the root `/` itself (`chmod -R 777 /`, `chown -R root /`); ordinary absolute paths (`chmod 777 /tmp/x`) fall back to graylist confirmation rather than a hard block.
 >
 > 🔍 **Command substitution is blocked for "suspicious syntax", not for a "dangerous effect"**: this one feature carries a read-only exemption —
 > when the head command is a non-writing read-only one like `echo` / `printf` / `cat` / `ls` / `pwd` / `cd` / `whoami` / `test`, it is not rejected wholesale just because a `$(…)` follows (`pwd; echo $(date +%s)`, `cd /tmp && echo \`ls\`` run directly).

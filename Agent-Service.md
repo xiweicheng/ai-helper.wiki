@@ -155,10 +155,14 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 **白名单** —— 常规命令，直接放行。
 
 > ⚖️ **逐段判定**：名单不只检查命令串开头。一条命令会先展开成多个「子命令范围」后逐段送检，取最严结果：
-> shell 控制符拆段（`&&`、`||`、`;`、管道、`&`、换行）、环变量前缀与前缀包装器剥壳（`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs` 等）、
+> shell 控制符拆段（`&&`、`||`、`;`、管道、`&`、换行）、环变量前缀与前缀包装器剥壳（`nohup` / `time` / `env` / `timeout` / `nice` / `command` / `xargs`，以及提权前缀 `sudo` / `doas`）、
 > 解释器内联载荷递归解开（`bash -c`、`python -c`、`cmd /c`、`powershell -Command` / `-EncodedCommand`）、`$()` 与反引号内部单独取出。
 > 因此 `cd /tmp && sudo apt install foo`、`echo 1234 | sudo -S ...`、`nohup sudo ...`、`bash -c "rm -rf /"` 均不能逃过确认 / 拦截；
 > 而引号内的**普通文本**不会被误伤（`grep -c "sudo rm -rf /" notes.txt` 依旧直接放行）；但引号里**嵌了替换**时会逐层取出内层命令（`bash -c "echo \`rm -rf /\`"`、`echo "text $(sudo id) text"` 仍能命中黑名单 / 灰名单）。判定只会变严不会变宽。
+>
+> 🔒 **提权前缀不是降级通行证**：`sudo` / `doas` 会被逐层剥壳后送检，所以 `sudo rm -rf /usr`、`sudo mkfs`、`sudo dd of=/dev/sda`、`sudo sh -c "rm -rf /usr"`、`curl … | sudo sh` 这些绝对禁止项仍是 `deny`（不会因披了层 sudo 而降为确认）；剥壳保留 `sudo …` 中间形态，`nohup sudo apt install foo` 这类仍需确认。
+> 重定向覆盖系统文件不再只认行首（`echo x > /etc/passwd` 一样 `deny`）；路径写法变形会被归一化（`rm -rf //usr`、`rm -rf /.//usr` 等价 `/usr`，同判 `deny`）。
+> 黑名单「改根目录权限 / 属主」只针对目标本身就是根 `/`（`chmod -R 777 /`、`chown -R root /`），普通绝对路径（`chmod 777 /tmp/x`）回落灰名单确认而非硬拒。
 >
 > 🔍 **命令替换只拦「语法可疑」，不当「效果危险」**：这一项特征单独享有一层只读豁免——
 > 头命令属于 `echo` / `printf` / `cat` / `ls` / `pwd` / `cd` / `whoami` / `test` 这类不落盘的只读类时，
