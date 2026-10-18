@@ -13,14 +13,14 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 | Category | Count | Description |
 | --- | --- | --- |
 | [Content Extraction](#content-extraction-6) | 6 | Read page content, structured data, and interactive elements |
-| [Page Interaction](#page-interaction-6) | 6 | Click, scroll, wait, dialog handling |
+| [Page Interaction](#page-interaction-5) | 5 | Click, scroll, wait, dialog handling |
 | [Forms & Input](#forms--input-4) | 4 | Form filling, keyboard input, file upload, dropdown selection |
 | [Tab Management](#tab-management-2) | 2 | Open / switch / close tabs |
 | [Bookmarks & History](#bookmarks--history-1) | 1 | Search browser bookmarks and history |
-| [Storage Management](#storage-management-3) | 3 | Cookies, localStorage, site data |
+| [Storage Management](#storage-management-2) | 2 | Cookies, localStorage management |
 | [Network Requests](#network-requests-1) | 1 | Make HTTP requests |
 | [Media & Output](#media--output-5) | 5 | Screenshots, clipboard, QR codes, downloads, notifications |
-| [Debugging & Development](#debugging--development-4) | 4 | CSS injection, browser info, highlighting, CDP debugging |
+| [Debugging & Development](#debugging--development-2) | 2 | Page appearance tweaks, CDP debugging |
 | [AI Collaboration](#ai-collaboration-7) | 7 | Clarification, task planning, prototypes, retrieval, dispatch, etc. |
 | [Agent Service](#agent-service-5-requires-agent) | 5 | Files, recycle bin, commands, search, Skills |
 | [Long-Term Memory](#long-term-memory-1-requires-agent) | 1 | Cross-session memory storage and retrieval |
@@ -42,12 +42,11 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 ---
 
-## Page Interaction (6)
+## Page Interaction (5)
 
 | Tool | Description |
 | --- | --- |
 | `interact_element` | Page element interaction (click / hover / type input; ref / text / selector locating, **ref preferred**) |
-| `drag_drop` | Drag operations (⚠️ experimental, may not work on most pages; use click instead if needed) |
 | `scroll_to` | Scroll to a position / element / text (alignment options supported) |
 | `wait_element` | Wait for an element to appear / disappear (strict visibility detection) |
 | `wait_navigation` | Wait for page navigation (load / domcontentloaded / networkidle supported) |
@@ -83,13 +82,12 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 ---
 
-## Storage Management (3)
+## Storage Management (2)
 
 | Tool | Description |
 | --- | --- |
-| `manage_cookies` | Cookie management (CRUD, **requires confirmation**) |
-| `manage_storage` | localStorage / sessionStorage management |
-| `clear_data` | One-click clear of site data (**requires confirmation**) |
+| `manage_cookies` | Cookie management (CRUD + bulk clear by domain, **requires confirmation**) |
+| `manage_storage` | localStorage / sessionStorage management (clear **requires confirmation**) |
 
 ---
 
@@ -113,13 +111,11 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 ---
 
-## Debugging & Development (4)
+## Debugging & Development (2)
 
 | Tool | Description |
 | --- | --- |
-| `inject_css` | Inject CSS styles (global / scoped / inline) |
-| `browser_info` | Get browser environment info |
-| `highlight_text` | Highlight page text |
+| `inject_css` | Modify page appearance (inject stylesheet / inline style / highlight text) |
 | `debug_page` | Advanced page debugging via the Chrome DevTools Protocol (attach → operate → detach); supports native input events, XHR/fetch capture, page-context evaluation, full-page screenshots, device emulation, etc. |
 
 ---
@@ -180,7 +176,7 @@ After connecting a third-party tool server via the MCP protocol, its tools are *
 
 The following tools show a confirmation dialog before operating (**5-minute timeout auto-rejects**, gated by the `reactConfig.toolConfirmationEnabled` master switch; when off, sensitive operations run without asking):
 
-- `manage_tab` (close action), `download_file`, `manage_cookies`, `clear_data`
+- `manage_tab` (close action), `download_file`, `manage_cookies`, `manage_storage` (clear action)
 - `agent_file` (delete action), `agent_exec`
 
 > 💡 **Queuing & when the clock starts**: parallel subtasks can raise several confirmations / clarifications at once. Both dialog kinds share a **single-modal gate** and are displayed **one at a time in FIFO order** (the visible dialog tells you "+N other waiting"), so nothing can cover another dialog's buttons. The timeout countdown only starts once an item is **actually displayed** — queued requests burn no time, so you can never be denied without ever seeing the dialog. If the side panel is closed or the dialog cannot be delivered, the operation fails **closed** immediately instead of waiting out the 5 minutes.

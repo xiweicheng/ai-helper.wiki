@@ -11,14 +11,14 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 | 分类 | 数量 | 说明 |
 | --- | --- | --- |
 | [内容提取](#内容提取6) | 6 | 读取页面内容、结构化数据、交互元素 |
-| [页面交互](#页面交互6) | 6 | 点击、滚动、等待、对话框处理 |
+| [页面交互](#页面交互5) | 5 | 点击、滚动、等待、对话框处理 |
 | [表单与输入](#表单与输入4) | 4 | 填表、键盘输入、文件上传、下拉选择 |
 | [标签页管理](#标签页管理2) | 2 | 打开 / 切换 / 关闭标签页 |
 | [书签与历史](#书签与历史1) | 1 | 搜索浏览器书签和历史 |
-| [存储管理](#存储管理3) | 3 | Cookie、localStorage、站点数据 |
+| [存储管理](#存储管理2) | 2 | Cookie、localStorage 管理 |
 | [网络请求](#网络请求1) | 1 | 发起 HTTP 请求 |
 | [媒体与输出](#媒体与输出5) | 5 | 截图、剪贴板、二维码、下载、通知 |
-| [调试与开发](#调试与开发4) | 4 | CSS 注入、浏览器信息、高亮、CDP 调试 |
+| [调试与开发](#调试与开发2) | 2 | 页面外观修改、CDP 调试 |
 | [AI 协作](#ai-协作7) | 7 | 澄清、任务规划、原型、检索、分派等 |
 | [代理服务](#代理服务5需安装-agent) | 5 | 文件、回收站、命令、搜索、Skill |
 | [长期记忆](#长期记忆1需安装-agent) | 1 | 跨会话记忆存储与检索 |
@@ -40,12 +40,11 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 
 ---
 
-## 页面交互（6）
+## 页面交互（5）
 
 | 工具 | 说明 |
 | --- | --- |
 | `interact_element` | 页面元素交互（click / hover / type 输入，支持 ref / text / selector 三种定位，**优先 ref**） |
-| `drag_drop` | 拖拽操作（⚠️ 实验性，多数网页可能不生效，必要时改用点击） |
 | `scroll_to` | 滚动到指定位置 / 元素 / 文本（支持对齐方式） |
 | `wait_element` | 等待元素出现 / 消失（严格可见性检测） |
 | `wait_navigation` | 等待页面跳转完成（支持 load / domcontentloaded / networkidle） |
@@ -81,13 +80,12 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 
 ---
 
-## 存储管理（3）
+## 存储管理（2）
 
 | 工具 | 说明 |
 | --- | --- |
-| `manage_cookies` | Cookie 管理（CRUD，**需确认**） |
-| `manage_storage` | localStorage / sessionStorage 管理 |
-| `clear_data` | 一键清除站点数据（**需确认**） |
+| `manage_cookies` | Cookie 管理（CRUD + 按域名批量清除，**需确认**） |
+| `manage_storage` | localStorage / sessionStorage 管理（清除操作**需确认**） |
 
 ---
 
@@ -111,13 +109,11 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 
 ---
 
-## 调试与开发（4）
+## 调试与开发（2）
 
 | 工具 | 说明 |
 | --- | --- |
-| `inject_css` | 注入 CSS 样式（全局 / 作用域 / 内联） |
-| `browser_info` | 获取浏览器环境信息 |
-| `highlight_text` | 高亮页面文本 |
+| `inject_css` | 修改页面外观（注入样式表 / 内联样式 / 高亮文本） |
 | `debug_page` | 通过 Chrome DevTools Protocol 高级调试页面（attach → 操作 → detach），支持原生输入事件、XHR/fetch 抓包、页面上下文求值、全页截图、设备模拟等 |
 
 ---
@@ -178,7 +174,7 @@ AI Helper 内建 **40+ 项可配置工具**，并可通过 MCP 协议动态扩�
 
 以下工具操作前会弹出确认对话框（**5 分钟超时自动拒绝**，由 `reactConfig.toolConfirmationEnabled` 总开关控制，关闭后敏感操作直接放行）：
 
-- `manage_tab`（close action）、`download_file`、`manage_cookies`、`clear_data`
+- `manage_tab`（close action）、`download_file`、`manage_cookies`、`manage_storage`（clear action）
 - `agent_file`（delete action）、`agent_exec`
 
 > 💡 **并发排队与计时起点**：并行子任务可能同时请求多条确认 / 澄清。两类弹窗共用一个**单模态闸门**，按 FIFO **逐条呈现**（同一时刻只弹一个，当前弹窗上会告知「另有 N 条待确认」/「另有 N 条待澄清」），不会出现后一个遮住前一个、点不到按钮的情况。超时倒计时只在某条**真正显示出来**之后才开始消耗 —— 排队中的请求不计时，因此不存在「没机会拒绝就被判拒」。面板关闭或弹窗无法送达时按 **fail-closed** 立即拒绝，不白等 5 分钟。
