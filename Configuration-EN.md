@@ -10,13 +10,12 @@ This page lists **all configuration items** in the AI Helper options page and th
 
 ## Options Page Tabs at a Glance
 
-The options page has **8 tabs**, with a global **Save Configuration** button at the bottom (shared by all tabs):
+The options page has **7 tabs**, with a global **Save Configuration** button at the bottom (shared by all tabs); reflection and completion-verification settings now live inside the Reasoning tab:
 
 | Tab | Contents |
 | --- | --- |
-| **Basic** | UI language, provider profiles, API base / key / model, image recognition, system prompt, completion feedback (sound / confetti / desktop notifications), message timestamps, side panel scope |
-| **Reasoning** | ReAct loop parameters, execution log, streaming output |
-| **Reflection** | Three-tier reflection switches |
+| **Basic** | UI language, UI theme (Light / Dark / System), provider profiles, API base / key / model, image recognition, system prompt, completion feedback (sound / confetti / desktop notifications), message timestamps, side panel scope |
+| **Reasoning** | ReAct loop parameters, execution log, streaming output; reflection switches and objective completion-verification switches |
 | **Toolbar** | Text-selection floating toolbar management |
 | **Agent** | Local Agent pairing connection |
 | **Toolbox** | MCP Server and Skill management |
@@ -30,6 +29,12 @@ The options page has **8 tabs**, with a global **Save Configuration** button at 
 ### UI Language
 
 - **UI Language**: Chinese / English switch dropdown; takes effect immediately.
+
+### UI Theme
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| **UI Theme** | Light | A segmented Light / Dark / System control that switches instantly and syncs across every surface (storage key `appTheme`); System flips live with the OS `prefers-color-scheme`; also cycle Light → Dark → System from the side panel's top "More" menu. PDF / Word / HTML exports always stay a white-background, black-text light paper regardless of dark mode |
 
 ### Provider Profiles
 
@@ -109,7 +114,7 @@ Controls the behavior of the AI reasoning loop (advanced settings).
 
 ---
 
-## Reflection Configuration
+## Reflection & Completion Verification Settings (both inside the Reasoning tab)
 
 | Switch | Default | Description |
 | --- | --- | --- |
@@ -117,6 +122,10 @@ Controls the behavior of the AI reasoning loop (advanced settings).
 | **Post reflection** | on | Evaluates final result quality after the reasoning loop; auto-revises or re-runs below the threshold |
 | **Tool-level reflection** | on | Checks whether each tool result matches expectations; adjusts strategy on errors or anomalies |
 | **Subtask reflection** | off | Evaluates subtasks of complex tasks individually (advanced feature) |
+| **Completion verification** | off | Objectively gathers evidence for `plan_task` sub-task `doneCriteria` (real DOM / command evidence), complementing the subjective reflection self-scoring |
+| **Auto-rerun** | off | Revealed only when Completion Verification is on; four gates drive unmet sub-tasks back through re-execution |
+
+> 💡 The reflection and completion-verification sub-switches both live inside the same Reasoning tab panel, toggled via display-based visibility.
 
 > 💡 **Internal fixed defaults** (no UI controls): post-reflection quality threshold **7** (1–10, re-run below this), revision threshold **5** (revise directly below this instead of re-running), reflection temperature 0.3, max reflection rounds 1; tool-level reflection triggers on tool errors / empty results / oversized results (>50000 chars), after **3** consecutive failures, max **2** times per round.
 >

@@ -2,7 +2,7 @@
 
 # Core Features
 
-AI Helper provides **31 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
+AI Helper provides **33 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Built-in Tools Reference](Built-in-Tools-EN) · [Architecture Overview](Architecture-EN)
 
@@ -374,6 +374,27 @@ Know the outcome even when tasks run in the background (managed in the options p
 - **Interaction reminders**: when the reasoning loop is waiting on a sensitive-operation confirmation or clarification, a desktop reminder pops up so a task never gets stuck unnoticed; no interruption while the side panel is visible
 - **Multi-instance dedup**: tab-bound mode can open multiple side-panel instances; notification creation is centralized in the Background (globally unique) and visibility is judged against the instance that started the task, so duplicates never pop up
 - **Completion sound & confetti**: distinct sounds for success / failure and a success confetti animation, each independently switchable
+
+### 6.4 Theme Switching (Light / Dark / System)
+
+The entire UI is built on semantic color tokens and supports three theme modes (light by default); switching takes effect instantly and stays in sync across every surface (storage key `appTheme`):
+
+- **Three modes**: System (flips live with the OS `prefers-color-scheme`) / Light / Dark
+- **Two entry points**: the segmented control in Options → Basic → "Appearance" to pick directly; and the "Theme: <current>" item in the side panel's top "More" menu, which cycles Light → Dark → System
+- **Cross-page sync**: switching in the side panel, options page, or selection toolbar propagates to the others instantly without a reload
+- **No first-paint flash**: the resolved theme is mirrored locally and applied to the root element before scripts run, so dark-mode users never see a white flash on open
+- **Fully tokenized**: body text / Markdown / tables / code blocks / blockquotes / Mermaid diagrams follow the theme; PDF / Word / HTML exports stay a white-background, black-text light paper regardless of dark mode
+- **Dark-mode quality gate**: dark mode is verified by a per-overlay contrast scan (WCAG AA) and large white-blob detection, eliminating any "mismatched" leftover colors
+
+### 6.5 Objective Sub-task Completion Verification
+
+Complements the "Reflection System": reflection is the model's subjective self-scoring of answer quality, whereas this feature uses real page / command evidence to **objectively** verify whether the sub-tasks decomposed by `plan_task` were actually met, instead of trusting the model's self-report (fully byte-for-byte unchanged when left off):
+
+- **Criteria declaration**: each sub-task may carry `doneCriteria` acceptance checks supporting `element_exists` / `element_absent` / `text_contains` / `attribute_equals` / `url_matches`
+- **Objective evidence gathering**: the content side penetrates multi-layer Shadow DOM and same-origin iframes to locate targets; a tri-state verdict `satisfied` / `unmet` / `indeterminate` never reports an unavailable evidence channel as unmet
+- **Optional auto-rerun loop**: four gates (retryable / progress / budget / under-max) drive unmet sub-tasks back through re-execution; the rerun halts the moment the missing set stops shrinking monotonically, preventing oscillation
+- **Inline, non-blocking**: evidence is gathered live inside each sub-task's `onDone` (best effort) with a per-item timeout, without interrupting the main loop
+- **Toggles**: the "Completion Verification" switch and the "auto-rerun" sub-switch (shown only when the former is on) live in the Options → ReAct tab
 
 ### File Recycle Bin
 
