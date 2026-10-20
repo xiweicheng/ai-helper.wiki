@@ -249,8 +249,11 @@ Requires a **connected agent**. On an agent too old to expose `manage` the panel
 | Shortcut | Function | Platform |
 | --- | --- | --- |
 | `Ctrl+Shift+Y` / `Cmd+Shift+Y` | Global shortcut to open the side panel | Win / Mac |
-| `Alt+↑` / `Alt+↓` | Jump to previous / next message | Win / Mac |
+| `Alt+↑` / `Alt+↓` | Jump to previous / next question | Win / Mac |
 | `Alt+Ctrl/Cmd+↑` / `Alt+Ctrl/Cmd+↓` | Scroll to top / bottom of the conversation | Win / Mac |
+| `Tab` (left handle) | Focus the handle and open the question list | Win / Mac |
+| `↑` / `↓` / `Home` / `End` (in list) | Move between question items, `Enter` to jump | Win / Mac |
+| `Enter` / `Space` (handle) | Pin / unpin the question list | Win / Mac |
 | `Alt+S` | Full-page screenshot | Win / Mac |
 | `Alt+Shift+S` | Region screenshot | Win / Mac |
 | `Ctrl/Cmd+T` | Open / close tool configuration | Win / Mac |
@@ -261,7 +264,7 @@ Requires a **connected agent**. On an agent too old to expose `manage` the panel
 | `Enter` | Send message | Win / Mac |
 | `Shift+Enter` | New line | Win / Mac |
 | `↑` / `↓` | Input history (inside the input box) | Win / Mac |
-| `Esc` | Clear the input box | Win / Mac |
+| `Esc` | Clear the input box / collapse the question list (clears search text first) | Win / Mac |
 
 ---
 

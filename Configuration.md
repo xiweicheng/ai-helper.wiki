@@ -249,8 +249,11 @@
 | 快捷键 | 功能 | 平台 |
 | --- | --- | --- |
 | `Ctrl+Shift+Y` / `Cmd+Shift+Y` | 全局快捷键打开侧边栏 | Win / Mac |
-| `Alt+↑` / `Alt+↓` | 跳转到上一条 / 下一条消息 | Win / Mac |
+| `Alt+↑` / `Alt+↓` | 跳转到上一个 / 下一个问题 | Win / Mac |
 | `Alt+Ctrl/Cmd+↑` / `Alt+Ctrl/Cmd+↓` | 回到对话顶部 / 跳到对话底部 | Win / Mac |
+| `Tab`（左侧把手） | 聚焦把手并展开问题列表 | Win / Mac |
+| `↑` / `↓` / `Home` / `End`（列表内） | 在问题条目间移动，`Enter` 跳转 | Win / Mac |
+| `Enter` / `Space`（把手） | 钉住 / 取消钉住问题列表 | Win / Mac |
 | `Alt+S` | 全页面截图 | Win / Mac |
 | `Alt+Shift+S` | 区域截图 | Win / Mac |
 | `Ctrl/Cmd+T` | 打开 / 关闭工具配置 | Win / Mac |
@@ -261,7 +264,7 @@
 | `Enter` | 发送消息 | Win / Mac |
 | `Shift+Enter` | 换行 | Win / Mac |
 | `↑` / `↓` | 输入历史（输入框内） | Win / Mac |
-| `Esc` | 清空输入框 | Win / Mac |
+| `Esc` | 清空输入框 / 收起问题列表（有搜索词时先清空） | Win / Mac |
 
 ---
 
