@@ -265,11 +265,35 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 
 > 各配置项的含义与选项页入口见 **[配置说明 → 记忆（向量召回）配置](Configuration)**。
 
+### 语音识别（`/api/asr/*`）
+
+本地语音输入的推理、模型管理与依赖安装在 Agent 进程内完成（模型落在 `~/.ai-helper-agent/asr/models/`，配置 `asr-config.json`）；流式定稿在独立 worker 线程里跑，不会阻塞其他接口。同样需要 Bearer Token。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/asr/status` | 依赖 / 模型 / 开关 / 已加载引擎状态 |
+| POST | `/api/asr/config` | 修改配置（开关、语言、模型 id、空闲卸载） |
+| GET | `/api/asr/models` | 已扫描模型包列表（非法包附原因） |
+| POST | `/api/asr/models/scan` | 重新扫描模型目录 |
+| POST | `/api/asr/models/pick` | 从指定目录导入模型包 |
+| GET | `/api/asr/models/catalog` | 可下载模型清单 |
+| POST | `/api/asr/models/download` | 下载模型（支持断点续传 + 哈希校验） |
+| GET | `/api/asr/models/download/status` | 下载进度 |
+| POST | `/api/asr/models/download/cancel` | 取消下载 |
+| POST | `/api/asr/transcribe` | 整段音频（WAV）一次性识别 |
+| POST | `/api/asr/warmup` | 预热引擎（启动时自动执行一次） |
+| POST | `/api/asr/deps/detect` | 检测 `sherpa-onnx` 依赖 |
+| POST | `/api/asr/deps/install` | 安装依赖（白名单命令） |
+| GET | `/api/asr/deps/install/status` | 安装进度 |
+
+> 启用步骤与完整协议见 **[语音输入（本地 STT）](Voice-Input-Local-STT)**。
+
 ### WebSocket
 
 | 路径 | 说明 |
 | --- | --- |
 | `ws://127.0.0.1:18910/ws/exec/:execId` | 命令执行实时输出流 |
+| `ws://127.0.0.1:18910/ws/asr/:sessionId` | 语音识别流式会话（PCM 上行，`partial` / `final` 下行） |
 
 ---
 

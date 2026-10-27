@@ -27,7 +27,8 @@ This Wiki is the project's English documentation center, covering everything fro
 | Page | Description |
 | --- | --- |
 | **[Installation & Quick Start](Quick-Start-EN)** | Three installation methods, opening the side panel, configuring the API Key, and running your first task in 30 seconds |
-| **[Core Features](Core-Features-EN)** | Detailed guide to 31 capabilities: auto form-filling, one-click summarization, scheduled tasks, knowledge-base Q&A, and more |
+| **[Core Features](Core-Features-EN)** | Detailed guide to 34 capabilities: auto form-filling, one-click summarization, scheduled tasks, knowledge-base Q&A, and more |
+| **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)** | Speak instead of typing: three-part enablement, model packs, `Alt+V` and draft rules, privacy and resource usage |
 | **[Built-in Tools Reference](Built-in-Tools-EN)** | Quick reference for 40+ built-in tools by category: page operations, form input, file read/write, terminal commands, MCP extensions |
 | **[Agent Service](Agent-Service-EN)** | Installing and pairing the local Agent, security mechanisms (three-tier security + recycle bin), knowledge-base RAG, and the API |
 | **[Configuration](Configuration-EN)** | All configuration items: basic settings, image recognition, ReAct, reflection, chat, and keyboard shortcuts |
@@ -38,6 +39,7 @@ This Wiki is the project's English documentation center, covering everything fro
 
 - **Really operates web pages** — Penetrates Shadow DOM and React controlled components; the AI finds fields, fills content, and clicks submit by itself.
 - **Local files + terminal commands** — Optional local Agent with a three-tier command security policy plus a 7-day recycle bin as a safety net.
+- **Voice input that never leaves the machine** — Local ONNX recognition writes a draft as you speak and adds punctuation in a high-accuracy final pass; audio is never uploaded and never auto-sent.
 - **Built-in knowledge base (RAG)** — Import your own documents; hybrid vector + keyword retrieval with clickable citation sources in answers.
 - **Any provider, switch in two clicks** — Save multiple OpenAI-compatible profiles; pick the provider then the model in the side panel and switch instantly.
 - **Quality guaranteed** — Three-tier reflection + 7-dimension scoring; auto-revise or re-run when below threshold.

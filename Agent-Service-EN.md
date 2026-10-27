@@ -266,11 +266,35 @@ Memory extraction, storage and recall all happen inside the agent process (entri
 
 > For what each option means and where to set it, see **[Configuration → Memory (Vector Recall) Configuration](Configuration-EN)**.
 
+### Speech Recognition (`/api/asr/*`)
+
+Local voice input does its inference, model management and dependency installation inside the Agent process (models under `~/.ai-helper-agent/asr/models/`, config in `asr-config.json`); the final pass runs on a dedicated worker thread and never blocks other endpoints. Bearer Token required, like the rest of the API.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/asr/status` | Dependency / model / switch / loaded engine state |
+| POST | `/api/asr/config` | Update config (switch, language, model ids, idle unload) |
+| GET | `/api/asr/models` | Scanned model packs (invalid ones include a reason) |
+| POST | `/api/asr/models/scan` | Re-scan the model directory |
+| POST | `/api/asr/models/pick` | Import a pack from a directory |
+| GET | `/api/asr/models/catalog` | Downloadable model catalog |
+| POST | `/api/asr/models/download` | Download (resumable + hash verified) |
+| GET | `/api/asr/models/download/status` | Download progress |
+| POST | `/api/asr/models/download/cancel` | Cancel a download |
+| POST | `/api/asr/transcribe` | One-shot recognition of a WAV buffer |
+| POST | `/api/asr/warmup` | Warm the engines (also runs at startup) |
+| POST | `/api/asr/deps/detect` | Detect the `sherpa-onnx` dependency |
+| POST | `/api/asr/deps/install` | Install it (allow-listed command) |
+| GET | `/api/asr/deps/install/status` | Install progress |
+
+> Setup steps and the full protocol → **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)**.
+
 ### WebSocket
 
 | Path | Description |
 | --- | --- |
 | `ws://127.0.0.1:18910/ws/exec/:execId` | Real-time command execution output stream |
+| `ws://127.0.0.1:18910/ws/asr/:sessionId` | Streaming speech session (PCM up, `partial` / `final` down) |
 
 ---
 

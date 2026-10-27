@@ -115,6 +115,26 @@ User input → Side Panel (select Agent, optional image/file attachments,
     display, token stats update
 ```
 
+### Voice input path (side channel, outside the reasoning loop)
+
+```
+Side panel 🎤 → getUserMedia → AudioWorklet (voice-capture-worklet.js) → 16kHz PCM chunks
+  → chrome.runtime.connect({name:'asr'}) port
+    → Background: opens WebSocket /ws/asr/:sessionId with the Bearer token
+      (the side panel never touches the token)
+      → Agent asr/session.js: uplink start / audio / stop / cancel
+        downlink ready / partial (streaming draft, throttled to 150ms) /
+        endpoint / final / error
+        → stop finalize: asr/offline-pool.js runs ONNX inference on a worker
+          thread (keeps the Agent event loop free; the session slot is released
+          first and the final frame is sent when the worker returns)
+  → Side Panel: the draft is written into the input box, never sent automatically
+```
+
+The recorder bar (including its gating of dependencies × models × switch) and
+resampling fallbacks live in `voice-input.js`; this path does not go through
+`CALL_API`, so it triggers no tool calls and no reflection.
+
 ---
 
 ## Project Structure
@@ -133,7 +153,13 @@ ai-helper/
 │   │   ├── logger.js                    # Structured logging
 │   │   ├── trash.js                     # File recycle bin (soft delete + 7-day cleanup)
 │   │   ├── skill/                       # Skill system
-│   │   └── mcp/                         # MCP protocol support
+│   │   ├── mcp/                         # MCP protocol support
+│   │   └── asr/                         # Speech recognition (local STT)
+│   │       ├── routes.js                # /api/asr/* HTTP endpoints
+│   │       ├── session.js               # WebSocket session (/ws/asr/:sessionId)
+│   │       ├── engine.js / offline-pool.js / offline-worker.js  # streaming + finalize inference (worker thread)
+│   │       ├── model-pack.js / model-catalog.js / model-download.js  # model pack validation and download
+│   │       └── detect.js / install.js / config.js  # dependency detection, install, config
 │   └── package.json
 ├── icons/                               # Extension icons
 ├── libs/                                # Third-party deps (CDN/local)
@@ -188,6 +214,7 @@ ai-helper/
 │   │   ├── message-toc.js / input-history.js / image-preview.js
 │   │   ├── file-extract.js / skill-selector.js / export-import.js
 │   │   ├── execution-log-render.js / workspace-manager.js / workspace-panel.js
+│   │   ├── voice-input.js / voice-capture-worklet.js  # voice input: recording, WS streaming, draft insertion
 │   │   ├── bookmark-manager.js / bookmark-panel.js / search-panel.js
 │   │   ├── schedule-panel.js / context-indicator.js / completion-feedback.js
 │   │   └── state.js                     # Global state management (Proxy dual-export mode)

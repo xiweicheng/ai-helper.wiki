@@ -10,7 +10,7 @@ This page lists **all configuration items** in the AI Helper options page and th
 
 ## Options Page Tabs at a Glance
 
-The options page has **7 tabs**, with a global **Save Configuration** button at the bottom (shared by all tabs); reflection and completion-verification settings now live inside the Reasoning tab:
+The options page has **8 tabs**, with a global **Save Configuration** button at the bottom (shared by all tabs); reflection and completion-verification settings now live inside the Reasoning tab:
 
 | Tab | Contents |
 | --- | --- |
@@ -18,6 +18,7 @@ The options page has **7 tabs**, with a global **Save Configuration** button at 
 | **Reasoning** | ReAct loop parameters, execution log, streaming output; reflection switches and objective completion-verification switches |
 | **Toolbar** | Text-selection floating toolbar management |
 | **Agent** | Local Agent pairing connection |
+| **Voice** | Local speech input: master switch, language, streaming / final-pass models, dependency detection and one-click install, model scan and import |
 | **Toolbox** | MCP Server and Skill management |
 | **Knowledge Base** | RAG knowledge base and Embedding configuration |
 | **Memory** | Long-term memory vectors (embedding source, dimensions, query prefix, index status and rebuild) + browsing and managing memory entries |
@@ -156,6 +157,23 @@ Connect to an Agent service for file read/write, system command execution, conve
 - **Add new Agent**: name (auto-fetched if empty), address (default `http://127.0.0.1:18910`), **6-digit pairing code** (shown in the Agent terminal window)
 
 > See **[Agent Service](Agent-Service-EN)** for details.
+
+---
+
+## Voice (Local STT) Configuration
+
+> The Voice tab requires a **connected Agent**; microphone permission can only be granted in the options page (tab form) — the side panel cannot show the prompt.
+
+- **Enable voice input**: master switch (off by default). Turning it off disables both 🎤 and `Alt+V` in the side panel
+- **Language**: `auto` / Chinese / English / Japanese / Korean / Cantonese, auto-detect by default
+- **Streaming / final-pass model**: chosen from the scanned `online` / `offline` packs; when unset the first usable pack wins per capability (float vs int8 is decided by the pack)
+- **Dependency status**: shows the `sherpa-onnx` detection result, with one-click install and live progress (polled every 2 s) when missing
+- **Scan / import models**: re-scan `~/.ai-helper-agent/asr/models/` or import a pack from any directory; invalid packs report the concrete reason (missing `manifest.json`, missing fields, missing files, `sha256_mismatch`)
+- **"Grant permission" entry**: appears only while the microphone is unauthorized; clicking it shows the prompt in this tab
+
+The 🎤 button appears only when dependency + models + switch are all satisfied, with no need to reopen the panel.
+
+> Full setup, model-pack layout and API → **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)**.
 
 ---
 

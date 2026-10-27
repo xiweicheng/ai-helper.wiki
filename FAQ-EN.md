@@ -123,6 +123,28 @@ No. It uses **hybrid retrieval**: vector similarity + keyword-hit boosting; when
 
 ---
 
+## Voice Input (Local STT)
+
+**Q: Why is there no 🎤 button in the side panel?**
+Voice input needs all three of dependency + models + switch. If any is missing the button stays hidden instead of failing after a click. Open Options → Voice and see which one is missing: install the dependency, scan or import a model pack, then confirm the master switch is on. See **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)**.
+
+**Q: Clicking 🎤 says there is no microphone permission.**
+Chromium cannot show the prompt in side panel or popup form. Go to Options → Voice → "Grant permission" and allow it once in the tab page; when unauthorized the recorder strip also shows a "Grant permission" button.
+
+**Q: Is my audio uploaded?**
+No. Recognition runs entirely inside the local Agent with ONNX models — audio is never uploaded and never written to disk, and the result is only inserted into the input, **never sent automatically**.
+
+**Q: I copied a model pack but it says the pack is invalid.**
+The model directory expects one pack per sub-directory, each with a `manifest.json` (`schema` / `id` / `kind` / `files` / `modelFile` / `tokensFile`, …). The Options page now shows the concrete reason (missing fields, missing files, `sha256_mismatch`); fix it and hit "Scan" again.
+
+**Q: Why does it take seconds to show text after I stop?**
+That is the offline final-pass model recomputing the whole take for higher quality and punctuation. Install only the streaming model if you prefer speed over punctuation and number normalization — the final pass runs on a worker thread, so the Agent stays responsive while you wait.
+
+**Q: What happens if I talk too long?**
+The cap is 5 minutes by default. At the limit recording stops and the full audio is finalized, so **nothing you said is lost**; the strip shows "recording limit reached, transcribing…".
+
+---
+
 ## Other
 
 **Q: Is my data uploaded to third parties?**

@@ -2,7 +2,7 @@
 
 # Installation & Quick Start
 
-This page walks you through getting AI Helper up and running from scratch: install the extension → open the side panel → configure the model → (optional) connect the local Agent → complete your first task.
+This page walks you through getting AI Helper up and running from scratch: install the extension → open the side panel → configure the model → (optional) connect the local Agent → (optional) enable voice input → complete your first task.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Core Features](Core-Features-EN) · [Agent Service](Agent-Service-EN) · [Configuration](Configuration-EN)
 
@@ -109,7 +109,23 @@ After startup, the terminal shows a **6-digit pairing code**. Enter it in the "*
 
 ---
 
-## 7. Developers: Development Mode
+## 7. (Optional) Enable Local Voice Input
+
+Voice input (local STT) relies on the **local Agent service**; audio is never uploaded and never written to disk. Enabling it requires **all three of the following**, and it stays hidden until they are ready:
+
+1. **Dependencies ready**: the ONNX runtime plus audio codec components. The "**Voice**" tab in the options page shows the detection result — click "One-click install" when something is missing (equivalent to `aha asr install`, or install the Agent with `--with-asr`).
+2. **Models ready**: drop ASR model packs into `~/.ai-helper-agent/asr/models/` (use "Scan" or import a pack) and pick one streaming model and one finalize model.
+3. **Switch on**: toggle the master switch in the "Voice" tab and choose a language if needed (auto / Chinese / English / Japanese / Korean / Cantonese).
+
+Once all three are ready, a **🎤** button appears at the right of the side panel input box. The first run needs a one-time microphone grant **in a tab** — Chromium does not allow the permission prompt from a side panel, so the options page offers a "Grant" shortcut.
+
+While recording, press **`Alt+V`** to wrap up at any time, or **`Esc`** to cancel. Recognized text is only inserted into the input box and is **never sent automatically**, so you can edit it first.
+
+> Full steps, model pack layout, and API details → **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)**.
+
+---
+
+## 8. Developers: Development Mode
 
 ```bash
 npm install
@@ -130,10 +146,11 @@ Load the project `dist` folder in `chrome://extensions/`; the extension reloads 
 
 ---
 
-## 8. Next Steps
+## 9. Next Steps
 
 - Want to know what it can do → **[Core Features](Core-Features-EN)**
 - Want to see which tools are available → **[Built-in Tools Reference](Built-in-Tools-EN)**
+- Prefer speaking over typing → **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)**
 - Want to tune reasoning and reflection → **[Configuration](Configuration-EN)**
 - Want to understand how it works → **[Architecture Overview](Architecture-EN)**
 - Stuck on something → **[FAQ](FAQ-EN)**

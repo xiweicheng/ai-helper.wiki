@@ -96,6 +96,21 @@
   → Side Panel: Markdown 渲染, Mermaid 图表渲染, 质量评估展示, Token 统计更新
 ```
 
+### 语音输入链路（旁路，不进推理循环）
+
+```
+侧边栏 🎤 → getUserMedia → AudioWorklet (voice-capture-worklet.js) → 16kHz PCM 分片
+  → chrome.runtime.connect({name:'asr'}) 端口
+    → Background: 持 Bearer Token 开 WebSocket /ws/asr/:sessionId（侧边栏不碰 token）
+      → Agent asr/session.js: 上行 start / audio / stop / cancel
+        下行 ready / partial（流式草稿，节流 150ms）/ endpoint / final / error
+        → stop 定稿: asr/offline-pool.js 在 worker 线程跑 ONNX 推理
+          （不占 Agent 主线程事件循环，会话名额先归还，final 帧稍后补发）
+  → Side Panel: 草稿写进输入框，不自动发送
+```
+
+录音条、门控（依赖 × 模型 × 开关）与重采样兜底都在 `voice-input.js`，不走 `CALL_API`，因此不会触发工具调用与反思流程。
+
 ---
 
 ## 项目结构
@@ -114,7 +129,13 @@ ai-helper/
 │   │   ├── logger.js                    # 结构化日志
 │   │   ├── trash.js                     # 文件回收站（软删除 + 7 天清理）
 │   │   ├── skill/                       # Skill 系统
-│   │   └── mcp/                         # MCP 协议支持
+│   │   ├── mcp/                         # MCP 协议支持
+│   │   └── asr/                         # 语音识别（本地 STT）
+│   │       ├── routes.js                # /api/asr/* HTTP 端点
+│   │       ├── session.js               # WebSocket 会话（/ws/asr/:sessionId）
+│   │       ├── engine.js / offline-pool.js / offline-worker.js  # 流式与定稿推理（worker 线程）
+│   │       ├── model-pack.js / model-catalog.js / model-download.js  # 模型包校验与下载
+│   │       └── detect.js / install.js / config.js  # 依赖检测、安装、配置
 │   └── package.json
 ├── icons/                               # 扩展图标
 ├── libs/                                # 第三方依赖（CDN/local 引入）
@@ -169,6 +190,7 @@ ai-helper/
 │   │   ├── message-toc.js / input-history.js / image-preview.js
 │   │   ├── file-extract.js / skill-selector.js / export-import.js
 │   │   ├── execution-log-render.js / workspace-manager.js / workspace-panel.js
+│   │   ├── voice-input.js / voice-capture-worklet.js  # 语音输入：录音、WS 流式、草稿插入
 │   │   ├── bookmark-manager.js / bookmark-panel.js / search-panel.js
 │   │   ├── schedule-panel.js / context-indicator.js / completion-feedback.js
 │   │   └── state.js                     # 全局状态管理（Proxy 双导出模式）

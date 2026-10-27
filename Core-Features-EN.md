@@ -2,7 +2,7 @@
 
 # Core Features
 
-AI Helper provides **33 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
+AI Helper provides **34 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Built-in Tools Reference](Built-in-Tools-EN) · [Architecture Overview](Architecture-EN)
 
@@ -395,6 +395,19 @@ Complements the "Reflection System": reflection is the model's subjective self-s
 - **Optional auto-rerun loop**: four gates (retryable / progress / budget / under-max) drive unmet sub-tasks back through re-execution; the rerun halts the moment the missing set stops shrinking monotonically, preventing oscillation
 - **Inline, non-blocking**: evidence is gathered live inside each sub-task's `onDone` (best effort) with a per-item timeout, without interrupting the main loop
 - **Toggles**: the "Completion Verification" switch and the "auto-rerun" sub-switch (shown only when the former is on) live in the Options → ReAct tab
+
+### 6.6 Voice Input (Local STT)
+
+Say it instead of typing it, with **audio that never leaves the machine**: the optional Agent runs an ONNX recognizer locally — a streaming model writes the draft as you speak, then a final-pass model adds punctuation and normalizes numbers (off by default; needs the dependency and a model pack first):
+
+- **Three-part enablement** — optional dependency (`sherpa-onnx-node`) + model packs (`online` / `offline` / `vad`, any subset) + the switch. Until all three are ready the 🎤 button stays hidden instead of failing after a click
+- **Two tempos** — the streaming model drafts roughly every 150 ms; the offline SenseVoice pass recomputes the whole take for punctuation and number normalization
+- **Taking over never loses text** — once you edit the input by hand, later drafts only append what is genuinely new; a hypothesis that would rewrite rather than extend your text is skipped entirely
+- **Finalizing never sends** — the result only fills the input; sending stays your call, and adding a sentence mid-generation does not turn Send into Stop
+- **A recorder strip that holds up** — 24 volume bars, timer, silence hint, `Esc` to cancel, `Alt+V` that also works while the focus is on the page, and Enter-to-send that stops and finalizes first
+- **Bounded resources** — 5-minute take limit, one concurrent session, engines unloaded after 10 idle minutes; the final pass runs on a worker thread so the Agent stays responsive, and near the RSS threshold it falls back to the draft
+
+> Full setup, model-pack layout and API → **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)**
 
 ### File Recycle Bin
 
