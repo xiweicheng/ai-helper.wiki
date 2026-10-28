@@ -103,7 +103,13 @@ In side panel or popup form, Chromium **cannot show the microphone prompt**. All
    - or just press **Enter** to send (recording stops and finalizes first);
 4. To abandon: press **`Esc`** or click **Cancel** — the draft rolls back.
 
-The shortcut is configurable under Options → Basics → Keyboard shortcuts. `Alt+V` is special: it also fires while the **focus is on the web page** (the extension forwards the key to the panel).
+Shortcuts come in two tiers:
+
+- **`Alt+V` (default, not remappable)** — its point is that it also fires while the **focus is on the web page** (the extension forwards the key to the panel).
+- **Right Alt / Right Ctrl (optional, both off by default)** — tick them separately under Options → Voice → Quick trigger; ticking both means either one fires.
+  - Semantics are "press, then release" = one action. Pressing any other key while it is held voids that press — right Alt is a modifier in AltGr layouts, so this neither starts a stray recording nor swallows AltGr character input.
+  - The config lives in `chrome.storage.local` and takes effect immediately in both the side panel and the page — no extension reload, no panel reopen.
+  - It only responds when voice input is ready (dependency × model × switch).
 
 ---
 
@@ -114,6 +120,7 @@ The shortcut is configurable under Options → Basics → Keyboard shortcuts. `A
 | Item | Description |
 | --- | --- |
 | **Enable voice input** | Master switch; turning it off disables 🎤 and `Alt+V` |
+| **Quick trigger** | Right Alt / Right Ctrl single-key toggles, both off by default; `Alt+V` always works and is unaffected |
 | **Language** | `auto` / Chinese / English / Japanese / Korean / Cantonese |
 | **Streaming model** | Pick one of the scanned `online` packs (first usable by default) |
 | **Final-pass model** | Same, for `offline` packs |
