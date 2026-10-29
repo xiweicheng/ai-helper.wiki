@@ -114,8 +114,9 @@ Shortcuts come in two tiers:
 Input device:
 
 - **Follows the system default by default** — no `deviceId` is sent, so switching the default device in the OS, plugging a mic in or out is picked up automatically.
-- **Pick a specific mic** — Options → Voice → Input device (the first entry is "Follow system default"); the choice applies to the next recording. Device names only appear after you grant microphone access above.
+- **Pick a specific mic** — Options → Voice → Input device (the first entry is "Follow system default"); the choice applies to the next recording. Device names only appear once microphone access is granted, and this section carries its own "Grant microphone" action.
 - **Falls back automatically** — if the selected mic is unplugged or taken over by another app, recording uses the system default and the recorder strip says so once; plugging it back restores your choice.
+- **Explains an empty list instead of hanging** — reading devices has a 2.5 s timeout, so it never sits on "Reading device list…". A timeout (the system audio service is not ready), an unsupported environment, a missing grant and a genuinely empty list are four different messages; when enumeration stalls although already granted, the audio service is woken up once and retried.
 
 ---
 
