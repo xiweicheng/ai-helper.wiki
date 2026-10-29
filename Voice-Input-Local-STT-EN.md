@@ -111,6 +111,12 @@ Shortcuts come in two tiers:
   - The config lives in `chrome.storage.local` and takes effect immediately in both the side panel and the page — no extension reload, no panel reopen.
   - It only responds when voice input is ready (dependency × model × switch).
 
+Input device:
+
+- **Follows the system default by default** — no `deviceId` is sent, so switching the default device in the OS, plugging a mic in or out is picked up automatically.
+- **Pick a specific mic** — Options → Voice → Input device (the first entry is "Follow system default"); the choice applies to the next recording. Device names only appear after you grant microphone access above.
+- **Falls back automatically** — if the selected mic is unplugged or taken over by another app, recording uses the system default and the recorder strip says so once; plugging it back restores your choice.
+
 ---
 
 ## 4. Configuration
@@ -121,6 +127,7 @@ Shortcuts come in two tiers:
 | --- | --- |
 | **Enable voice input** | Master switch; turning it off disables 🎤 and `Alt+V` |
 | **Quick trigger** | Right Alt / Right Ctrl single-key toggles, both off by default; `Alt+V` always works and is unaffected |
+| **Input device** | "Follow system default" unless you pick a specific mic (USB / Bluetooth / audio interface); applies to the next recording |
 | **Language** | `auto` / Chinese / English / Japanese / Korean / Cantonese |
 | **Streaming model** | Pick one of the scanned `online` packs (first usable by default) |
 | **Final-pass model** | Same, for `offline` packs |
