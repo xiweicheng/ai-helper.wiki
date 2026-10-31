@@ -114,6 +114,18 @@ Visualization of post-reflection results:
 
 ---
 
+### 2.6 Goal Mode: drive a task to completion unattended
+
+An ordinary task is ask-once / answer-once. Light the 🎯 chip to the right of the Tools toggle and that round becomes a session-level **goal** the engine keeps pushing forward on its own.
+
+- **Visible state** — the goal bar shows active / paused / achieved / unmet / budget-limited / cleared, plus "tried N times" (with "N left" once five or fewer remain), the attachments it depends on and any added constraints, with Edit / Pause / Resume / Clear
+- **Independent evaluation, no second model** — after each self-declared completion one short standalone call (temperature 0, no tools) returns a single JSON verdict: unmet continues with an explicit correction, met stops, impossible is reported honestly as unmet
+- **Four gates** — 20 finalize attempts (Resume after the cap grants another 20), time bounded by the overall loop timeout, a pause after three consecutive unmet verdicts with no successful tool call, and the existing loop detector; an evaluator failure does not burn the turn budget and two consecutive failures pause outright
+- **Approval boundary for unattended runs** — starting a goal pre-grants task-level approval, shown as a "🔓 sensitive actions auto-approved" badge that can be revoked in one click; agent-side denylisted commands are refused regardless of any switch, and `clarify_question` is dropped for that run because a dialog nobody answers only stalls
+- **Approval only comes from the panel switch** — goals created by intent detection never auto-approve sensitive actions; pausing, clearing or revoking approval withdraws the grant immediately
+- **Attachments are remembered** — the goal keeps a dependency list (images / files / pages / knowledge bases, at most 12, names only) and the anchor explains why each decays; images pasted into the chat stay re-readable from round 2 via `read_image`
+- **Only two switches** — the master switch and intent detection (a zero-token regex that recognizes "run in goal mode until done" and turns the goal on with a revocable toast). Turn / time budgets, stall threshold, evaluator failure cap and objective verification are fixed internal defaults
+
 ## 3. Multi-Assistant & Collaboration
 
 ### 3.1 Multi-Assistant Management (Agent System)
@@ -273,6 +285,28 @@ One-click bookmarking of important AI answers:
 
 ---
 
+### 4.11 Sidebar Todo List
+
+Things that come up mid-conversation no longer need a window switch: the sixth entry on the right rail is a todo list, and its badge shows the number of unfinished items even while the panel is closed.
+
+- **Two tabs + three states** — todo / done render one at a time with their own counts; clicking the status circle cycles pending → in progress → done, and the row menu spells out the same actions in words
+- **Complete fields** — priority bar (high / medium / low, 3px on the left), note, due date (overdue shown with a warning color and ⏰), and an external link (http/https only, rendered as a domain chip)
+- **Inline editing never loses text** — title / note / due date / link are edited in place, and a full re-render restores the draft, focus and caret; while a row is being edited the hover action bar is not rendered at all so it cannot cover the input
+- **Shortcuts** — `Alt+T` toggles the panel, `Alt+A` focuses the add box, `↑`/`↓` move between rows, `Alt+B` / `Alt+L` / `Alt+D` / `Alt+P` for note / link / done / priority
+- **One import and one export entry** — the header menu holds only "stats / export… / import…". Export picks a range (all / todo / done) and a format (JSON for re-import, Markdown for reading); import parses the file first and then offers merge or replace, with a clear warning and the original data restored if the write fails
+- **Stats view** — completion rate, the four counts, a 7-day completion bar chart, today's added / completed, the streak, and unfinished high-priority items
+- **Turn one item into a prompt** — fill the input box or copy the composed text; a row can also be dragged straight into the chat input
+- **Durable storage** — IndexedDB `todos` plus a 90-day completion log; optimistic updates with serialized writes, and a failure rolls back only that one item with a toast instead of failing silently
+
+### 4.12 Session Archive & Running-Session Dock
+
+Running several tasks at once fills the tab strip, and "not looking right now" is not the same as "safe to delete":
+
+- **Archiving only removes it from view** — `session.archivedAt` keeps messages, the workspace binding and the ReAct checkpoint intact while the tab bar, session list and global search hide it; restore or delete permanently at any time
+- **The entry takes no permanent space** — "Archived (N)" at the bottom of the all-sessions panel opens a full-screen panel grouped by archive date and searchable; one click restores
+- **Running-session dock** — a rail of chips on the left edge shows other sessions as running / queued / done; the tooltip leads with the question you asked, and one click jumps there and highlights it
+- **Edge cases** — a running or queued session refuses to be archived; a long list collapses into `+N`; a wedged status (background no longer knows it and 90s without updates) greys out and becomes removable
+
 ## 5. Web Operations & Local Capabilities
 
 ### 5.1 Text-Selection Floating Toolbar
@@ -406,7 +440,9 @@ Complements the "Reflection System": reflection is the model's subjective self-s
 Say it instead of typing it, with **audio that never leaves the machine**: the optional Agent runs an ONNX recognizer locally — a streaming model writes the draft as you speak, then a final-pass model adds punctuation and normalizes numbers (off by default; needs the dependency and a model pack first):
 
 - **Three-part enablement** — optional dependency (`sherpa-onnx-node`) + model packs (`online` / `offline` / `vad`, any subset) + the switch. Until all three are ready the 🎤 button stays hidden instead of failing after a click
-- **Two tempos** — the streaming model drafts roughly every 150 ms; the offline SenseVoice pass recomputes the whole take for punctuation and number normalization
+- **Three pacing modes** — Options → Voice → Recognition pacing offers **Instant / Balanced (default) / Precise**: Instant only shows the streaming draft (the pre-refinement behavior), Balanced refines each finished sentence as you speak, Precise emits text when a sentence ends
+- **Sentence-level live refinement** — the Agent splits sentences with endpoint detection plus RMS silence (pure JS, avoiding the VAD crash), looks back for a cut point on very long sentences, and refines each sentence with the offline model; the client draft is a sentence table where manual edits lock only that sentence
+- **Pickable microphone** — Options → Voice → Input device can target any recording device on the machine (system default by default); if it disappears, capture falls back and the strip says so once
 - **Taking over never loses text** — once you edit the input by hand, later drafts only append what is genuinely new; a hypothesis that would rewrite rather than extend your text is skipped entirely
 - **Finalizing never sends** — the result only fills the input; sending stays your call, and adding a sentence mid-generation does not turn Send into Stop
 - **A recorder strip that holds up** — 24 volume bars, timer, silence hint, `Esc` to cancel, `Alt+V` that also works while the focus is on the page, and Enter-to-send that stops and finalizes first

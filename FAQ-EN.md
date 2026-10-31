@@ -69,6 +69,12 @@ ReAct automatically saves a **Checkpoint** after each reasoning round. Interrupt
 **Q: How am I notified when a task finishes?**
 When the side panel that started the task isn't visible (e.g. you're browsing other pages), a **desktop notification** pops up on completion or failure — click it to open the side panel. You're also reminded when the AI needs confirmation or clarification. Scheduled-task notifications always pop up. The related switches live in the "**Basic Settings**" tab, all on by default.
 
+**Q: Why did goal mode stop?**
+"Paused" or "budget limited" does not mean something broke: a goal has a turn budget (20 finalize attempts) and a time budget (following the overall loop timeout), plus a stall guard that pauses after three consecutive unmet verdicts with no successful tool call. The scene (checkpoint) survives the cap — pressing Resume grants another 20 attempts instead of restarting on its own. To stop for good, turn off 🎯 in the input area; to continue, light it again and press Resume.
+
+**Q: Which voice "recognition pacing" should I pick?**
+Options → Voice → Recognition pacing has three modes: **Instant** only shows the streaming draft (fastest), **Balanced** refines each sentence while you speak (default), and **Precise** emits text when a sentence ends. All three re-transcribe the clip when you release the key to add punctuation and normalize numbers, and sentences you edited by hand are locked so refinement never overwrites them.
+
 ---
 
 ## Agent Service

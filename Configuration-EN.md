@@ -112,20 +112,30 @@ Controls the behavior of the AI reasoning loop (advanced settings).
 
 ---
 
+## Goal Mode Configuration (inside the Reasoning tab)
+
+| Switch | Default | Description |
+| --- | --- | --- |
+| **Goal mode** | off | Master switch; when on, 🎯 appears to the right of the Tools toggle. With it off the engine neither evaluates nor re-runs and the background refuses to create goals; stored goal scenes are kept and resume once it is on again |
+| **Intent detection** | on | Deterministic pre-send regex (zero tokens): saying "run this in goal mode" turns the goal on with a revocable toast; **goals detected this way never auto-approve sensitive actions** |
+
+> 💡 Turn budget (20), time budget (follows the overall loop timeout), stall threshold (3), evaluator failure cap (2) and objective verification (always on) are fixed internal defaults with no UI — users cannot predict the consequences of changing them and a wrong value fails silently. Pressing Resume after the cap grants another 20 attempts.
+
+---
+
 ## Reflection & Completion Verification Settings (both inside the Reasoning tab)
 
 | Switch | Default | Description |
 | --- | --- | --- |
 | **Reflection master switch** | on | Globally controls all reflection behavior |
 | **Post reflection** | on | Evaluates final result quality after the reasoning loop; auto-revises or re-runs below the threshold |
-| **Tool-level reflection** | on | Checks whether each tool result matches expectations; adjusts strategy on errors or anomalies |
 | **Subtask reflection** | off | Evaluates subtasks of complex tasks individually (advanced feature) |
 | **Completion verification** | off | Objectively gathers evidence for `plan_task` sub-task `doneCriteria` (real DOM / command evidence), complementing the subjective reflection self-scoring |
 | **Auto-rerun** | off | Revealed only when Completion Verification is on; four gates drive unmet sub-tasks back through re-execution |
 
 > 💡 The reflection and completion-verification sub-switches both live inside the same Reasoning tab panel, toggled via display-based visibility.
 
-> 💡 **Internal fixed defaults** (no UI controls): post-reflection quality threshold **7** (1–10, re-run below this), revision threshold **5** (revise directly below this instead of re-running), reflection temperature 0.3, max reflection rounds 1; tool-level reflection triggers on tool errors / empty results / oversized results (>50000 chars), after **3** consecutive failures, max **2** times per round.
+> 💡 **Internal fixed defaults** (no UI controls): post-reflection quality threshold **7** (1–10, re-run below this), revision threshold **5** (revise directly below this instead of re-running), reflection temperature 0.3, max reflection rounds 1; tool-level reflection has been removed: tool-result quality feedback is now handled by the zero-cost inline "Tool Observation Hint" rule (`[Observation Hint]`), which appends one rule-based hint when a tool fails, returns nothing, or gets compressed for size.
 >
 > Enabling reflection increases API call count; weigh the trade-off as needed.
 
@@ -162,6 +172,8 @@ Connect to an Agent service for file read/write, system command execution, conve
 > The Voice tab requires a **connected Agent**; microphone permission can only be granted in the options page (tab form) — the side panel cannot show the prompt.
 
 - **Enable voice input**: master switch (off by default). Turning it off disables both 🎤 and `Alt+V` in the side panel
+- **Recognition pacing**: Instant / Balanced (default) / Precise; applies to the next recording (see [Voice Input](Voice-Input-Local-STT-EN))
+- **Input device**: follows the system default unless a specific mic is picked; if it disappears, capture falls back and says so once
 - **Language**: `auto` / Chinese / English / Japanese / Korean / Cantonese, auto-detect by default
 - **Streaming / final-pass model**: chosen from the scanned `online` / `offline` packs; when unset the first usable pack wins per capability (float vs int8 is decided by the pack)
 - **Dependency status**: shows the `sherpa-onnx` detection result, with one-click install and live progress (polled every 2 s) when missing

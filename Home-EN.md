@@ -10,7 +10,7 @@ Not just chat — it really clicks, fills forms, drags, uploads files, runs term
 
 [![Microsoft Edge](https://img.shields.io/badge/Microsoft_Edge-Addon_Store-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/xiweicheng/ai-helper/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.0.0-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
+[![Version](https://img.shields.io/badge/Version-2.7.0-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
 
 </div>
 
@@ -27,7 +27,7 @@ This Wiki is the project's English documentation center, covering everything fro
 | Page | Description |
 | --- | --- |
 | **[Installation & Quick Start](Quick-Start-EN)** | Three installation methods, opening the side panel, configuring the API Key, and running your first task in 30 seconds |
-| **[Core Features](Core-Features-EN)** | Detailed guide to 34 capabilities: auto form-filling, one-click summarization, scheduled tasks, knowledge-base Q&A, and more |
+| **[Core Features](Core-Features-EN)** | Detailed guide to 37 capabilities: auto form-filling, one-click summarization, scheduled tasks, knowledge-base Q&A, a sidebar todo list, goal mode, and more |
 | **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)** | Speak instead of typing: three-part enablement, model packs, `Alt+V` and draft rules, privacy and resource usage |
 | **[Built-in Tools Reference](Built-in-Tools-EN)** | Quick reference for 40+ built-in tools by category: page operations, form input, file read/write, terminal commands, MCP extensions |
 | **[Agent Service](Agent-Service-EN)** | Installing and pairing the local Agent, security mechanisms (three-tier security + recycle bin), knowledge-base RAG, and the API |

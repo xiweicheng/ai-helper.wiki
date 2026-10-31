@@ -93,6 +93,18 @@ In side panel or popup form, Chromium **cannot show the microphone prompt**. All
 
 ---
 
+### Three pacing modes (Instant / Balanced / Precise)
+
+Switch under Options → Voice → Recognition pacing; a change applies to the **next recording**:
+
+| Mode | Behaviour | Good for |
+| --- | --- | --- |
+| **Instant** | streaming draft only, no per-sentence refinement (the behavior before sentence refinement) | fastest text on screen |
+| **Balanced (default)** | draft as you speak, and each finished sentence is refined by the offline model and written back | most situations |
+| **Precise** | no character-level draft; text appears when a sentence ends | slower but more accurate |
+
+Either way, **releasing the key re-transcribes the whole clip** for punctuation and number normalization, while sentence boundaries come from the per-sentence pass. Sentences you edited by hand are locked and never overwritten. When the queue is full only not-yet-started sentences are dropped, and releasing aborts the remaining refinement so finalization never queues behind it.
+
 ## 3. Using it
 
 1. Put the caret in the input (or anywhere) and press **`Alt+V`** (`Option+V`);
@@ -129,6 +141,7 @@ Input device:
 | **Enable voice input** | Master switch; turning it off disables 🎤 and `Alt+V` |
 | **Quick trigger** | Right Alt / Right Ctrl single-key toggles, both off by default; `Alt+V` always works and is unaffected |
 | **Input device** | "Follow system default" unless you pick a specific mic (USB / Bluetooth / audio interface); applies to the next recording |
+| **Recognition pacing** | Instant / Balanced (default) / Precise; applies to the next recording |
 | **Language** | `auto` / Chinese / English / Japanese / Korean / Cantonese |
 | **Streaming model** | Pick one of the scanned `online` packs (first usable by default) |
 | **Final-pass model** | Same, for `offline` packs |
