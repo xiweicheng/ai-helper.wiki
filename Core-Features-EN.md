@@ -73,7 +73,7 @@ The project uses the **ReAct (Reasoning + Acting)** pattern as its core reasonin
 
 | Level | Description | Trigger condition |
 | --- | --- | --- |
-| **Tool-level reflection** | Quickly evaluates whether a tool result is useful after execution | Tool returns error / empty result / oversized result (>50000 chars) / 3 consecutive failures |
+| **Tool observation hint** (replaces tool-level reflection) | Appends one zero-cost inline hint after a tool call, with no extra LLM call | Tool returns error / empty result / oversized result (>50000 chars) / 3 consecutive failures |
 | **Subtask reflection** | Evaluates subtask result completeness and relevance | Only for subtasks marked as complex (configurable) |
 | **Post reflection** | 7-dimension quality scoring of the final answer | Runs automatically after each reasoning round |
 

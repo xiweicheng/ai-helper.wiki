@@ -103,7 +103,7 @@ User input → Side Panel (select Agent, optional image/file attachments,
           ├── Delegate to Content Script (page interaction, content extraction)
           ├── Delegate to local Agent (file I/O, command execution, MCP tools)
           └── Offscreen document (clipboard read/write)
-        → tool-level reflection → result caching → feed back to LLM
+        → tool observation hint → result caching → feed back to LLM
       → subtask decomposition & parallel execution (plan_task integration,
         supports Agent subtask dispatch)
       → Checkpoint save → post-reflection: multi-dimension quality evaluation

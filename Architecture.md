@@ -88,7 +88,7 @@
           ├── 委派 Content Script（页面交互、内容提取等）
           ├── 委派本地 Agent（文件读写、命令执行、MCP 工具等）
           └── Offscreen 文档（剪贴板读写）
-        → 工具级反思 → 结果缓存 → 反馈给 LLM
+        → 工具观察提示 → 结果缓存 → 反馈给 LLM
       → 子任务拆解与并行执行（plan_task 集成，支持 Agent 子任务分派）
       → Checkpoint 断点保存 → 后置反思：多维度质量评估 → 合格/修订/重试
     → chrome.runtime.sendMessage('API_COMPLETE')
