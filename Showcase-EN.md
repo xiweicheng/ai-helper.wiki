@@ -60,7 +60,7 @@ This isn't a demo video; it's a real execution log. Here's the timeline.
 
 1. **Checked page by page** — opened `options.html` + `src/options/*.js` + `constants.js` + `side_panel.html` and compared one by one;
 2. **Found structural errors** — the docs said 9 tabs, but there are actually **7**: image recognition / streaming output / chat are not standalone tabs, and the **entire Knowledge Base (RAG) tab was missing**;
-3. **Corrected config ranges** — ReAct loop 10–1000, API timeout 1–10 min, loop timeout 1–120 min, tool timeout 1–30 min, and noted "clarify timeout / retry / pre-filter removed from UI";
+3. **Converged the config scope** — only the overall loop timeout stays user-adjustable (28-stop slider, 10 min–24 h, default 4 h); API / tool / clarify timeouts and the iteration cap are now internal fixed values;
 4. **Fixed the shortcut table** — `Alt+Ctrl/Cmd+↑↓` to jump to top/bottom (not Alt+Shift as the old doc said), and added 6 missing shortcuts;
 5. **Synced both languages** — rewrote both versions together and verified rendering and navigation page by page in the browser.
 

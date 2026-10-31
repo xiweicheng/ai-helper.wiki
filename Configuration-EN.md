@@ -102,16 +102,13 @@ Controls the behavior of the AI reasoning loop (advanced settings).
 
 | Parameter | Default | Range | Description |
 | --- | --- | --- | --- |
-| **Max iterations** | 100 | 10–1000 | Upper limit of reasoning-action loop rounds; increase for complex tasks |
-| **API timeout** | 5 min | 1–10 min | Max wait time for a single API call |
-| **Loop timeout** | 30 min | 1–120 min | Max execution time of the whole reasoning loop |
-| **Tool timeout** | 10 min | 1–30 min | Max wait time for a single tool execution |
+| **Loop timeout** | 4 h | 10–1440 min (24 h), 28-stop slider (hourly from 1h) | Max execution time of the whole reasoning loop; drag the slider to change it and it applies on release. Hitting the limit no longer kills the task — tools are disabled for a bounded wrap-up round that produces a "partially completed + what remains" report and keeps the checkpoint for resuming |
 | **Sensitive-operation confirmation** | on | — | Pops a confirmation dialog when the model performs sensitive operations (tool calls, command execution); when off, all operations pass through directly |
 | **Enable execution log** | on | — | Shows an "Execution Log" button at the bottom of messages to view detailed API calls and tool executions |
 | **Streaming output** | on | — | AI replies render character-by-character in real time; agent command execution also streams; turn off to fall back to one-shot output if you hit compatibility issues |
 | **Streaming tool cards expanded by default** | off | — | When off, tool cards collapse by default showing only title and status; click to expand details |
 
-> 💡 **Note**: clarification waiting time does not count toward the loop timeout (paused). The following parameters **no longer have UI controls and use fixed defaults**: clarification timeout **5 min**, API failure retries **3** (exponential backoff, base delay 1s), tool pre-selection **off** (starts only when the tool count exceeds 10), streaming per-character render delay **30ms**.
+> 💡 **Note**: clarification waiting time does not count toward the loop timeout (paused). **Loop timeout is the only adjustable timeout on the settings page.** The following parameters **have no UI controls and use internal fixed values**: max iterations **2000** (deterministic fuse against fast no-progress loops), API timeout **5 min** (covers connect + response headers only; streaming body reads are guarded by a separate idle timeout), tool timeout **10 min** (aligned with the agent-side total budget cap; long-running commands are covered by the dedicated agent_exec value plus automatic detach-to-background), clarification timeout **5 min**, API failure retries **3** (exponential backoff, base delay 1s), tool pre-selection **off** (starts only when the tool count exceeds 10), streaming per-character render delay **30ms**.
 
 ---
 
