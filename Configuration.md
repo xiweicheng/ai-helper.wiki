@@ -301,6 +301,8 @@
 | --- | --- | --- |
 | 扩展配置 | `chrome.storage.local` | API Key、ReAct 参数、模型、图片识别、工具栏、厂商档案等 |
 | 对话会话 | IndexedDB (`ai-helper-db`) | 活跃会话 + 归档会话 |
+| 待办清单 | IndexedDB (`todos`) + `todoStatsLog` | 条目本体 + 最近 90 天完成度日志 |
+| 会话目标（Goal） | `chrome.storage.local.sessionGoals` | 目标文本 / 进度 / 预算 / 放行状态；只是冷启动水合用的镜像，恢复权威是 checkpoint 现场 |
 | UI 原型 | IndexedDB | 按会话关联 |
 | 工具栏配置 | `chrome.storage.local` | 工具列表、排序、域名屏蔽 |
 | 输入历史 | `chrome.storage.local` | 去重自动管理 |

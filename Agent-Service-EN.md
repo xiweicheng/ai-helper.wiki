@@ -64,7 +64,8 @@ npm start
 --background, -b    Run in the background (daemon mode)
 --port <port>       Listening port, default 18910
 --host <address>    Listening address, default 127.0.0.1
---workdir <dir>     Working directory (file read/write restricted to this scope)
+--workdir <dir>     Working directory (file ops confined to it; default ~/.ai-helper-agent/workspace)
+--lang <lang>       UI / log language: zh or en (default: auto-detected from the system)
 ```
 
 ---
@@ -80,6 +81,10 @@ npm start
 | `ai-helper-agent paircode` | View the pairing code |
 | `ai-helper-agent config` | View the current configuration |
 | `ai-helper-agent rag status` / `rag install` | Check RAG dependency availability / one-click install |
+| `ai-helper-agent asr status` / `asr install` | Check speech-recognition deps / one-click install |
+| `ai-helper-agent update` | Check and install the latest version (`--check` to only check) |
+| `ai-helper-agent uninstall` | Uninstall the Agent (process + `~/.ai-helper-agent`) |
+| `ai-helper-agent autostart on` / `off` | Manage boot-time autostart |
 | `ai-helper-agent help` | Show help |
 | `ai-helper-agent --version` / `-v` | Show the version number |
 
@@ -179,9 +184,9 @@ On first pairing, the user enters the **6-digit pairing code** shown in the term
 
 ### Other protections
 
-- **Environment-variable whitelist** (~40 vars), with `TERM=dumb` disabling interactive commands
+- **Environment-variable whitelist** (57 entries), with `TERM=dumb` disabling interactive commands
 - **Script protection**: writing `.sh` / `.py` / `.js` files automatically strips execute permissions
-- **Size limits**: request body 10MB, single file 50MB
+- **Size limits**: 200MB request body / streaming upload, 50MB per file read or write (`fileMaxSize`)
 
 ---
 
@@ -205,11 +210,13 @@ Config file path: `~/.ai-helper-agent/config.json`
 | --- | --- | --- |
 | `port` | Listening port | 18910 |
 | `host` | Listening address | 127.0.0.1 |
-| `workdir` | Default working directory | current directory at startup |
-| `allowedPaths` | Additional allowed directory list | `[]` |
+| `workdir` | Default working directory | `~/.ai-helper-agent/workspace` |
+| `allowedPaths` | Directory whitelist the sandbox checks against | `[~/.ai-helper-agent/workspace]` |
 | `pairCodeTTL` | Pairing code validity (seconds) | 30 |
 | `commandTimeout` | Command execution timeout (ms) | 300000 (5 min) |
 | `fileMaxSize` | Max file read/write bytes | 52428800 (50MB) |
+| `ragUrlIngest` | Private-network gate for knowledge-base URL imports (allowed only when `allowPrivateNetwork` is on **and** the host is in `allowedPrivateHosts`) | both off |
+| `memoryEmbedding` | Embedding config for semantic memory recall (`enabled` off by default; `apiKey` stays local, responses only expose `hasApiKey`) | `enabled: false` |
 
 ---
 
@@ -221,7 +228,7 @@ Config file path: `~/.ai-helper-agent/config.json`
 | --- | --- | --- |
 | POST | `/api/pair` | Pairing authentication |
 | GET | `/api/status` | Health check (version, platform info, search-tool availability) |
-| POST | `/api/shutdown` | Shut down the Agent service (local access only) |
+| POST | `/api/shutdown` | Shut the Agent down (no auth from loopback, Bearer token required from any remote origin) |
 
 ### Requires authentication (Bearer Token)
 
@@ -240,10 +247,16 @@ Config file path: `~/.ai-helper-agent/config.json`
 | POST | `/api/fs/search_content` | Search file content (rg preferred, Node.js fallback) |
 | POST | `/api/exec` | Run a system command |
 | POST | `/api/exec/stop` | Stop command execution |
-| GET | `/api/exec/running` | List running processes |
-| GET | `/api/status/detail` | Detailed info (working directory, pairing code, search tools) |
-| GET | `/api/logs` | Query audit logs (date/category/limit/offset supported) |
-| GET | `/api/logs/dates` | Get available log date list |
+| GET | `/api/status/detail` | Detailed info (working directory, pairing code, search tools, `runningProcesses`) |
+| POST | `/api/exec/detach` | Hand a running command over to background management (so it no longer eats the tool timeout) |
+| POST | `/api/fs/mkdir` / `/api/fs/rename` / `/api/fs/move` | Create directory / rename / move |
+| POST | `/api/fs/download` / `/api/fs/download-multi` | Download one file / package several files |
+| POST | `/api/documents/extract-images` | Extract images from docx / pdf / xlsx attachments |
+| POST | `/api/browser/open` | Open a URL in the browser |
+| GET | `/api/heartbeat` | Heartbeat: only refreshes the "extension online" timestamp, returns nothing sensitive |
+| POST | `/api/config/workdir` / `/api/config/workdir/unbind` | Bind / unbind a session working directory |
+| POST | `/api/config/allowed-paths/remove` / `/api/config/pick-directory` | Drop a whitelisted directory / open the native directory picker |
+| POST | `/api/logs/query` | Query audit logs (`limit` default 200 / max 500, `category`, `offset`; spans the last 7 days by default and echoes `dates` in the response) |
 | POST | `/api/agent/restart` | Restart the Agent online |
 | POST | `/api/agent/update` | Update the Agent online |
 | POST | `/api/trash/restore` | Restore a file from the recycle bin |
@@ -367,12 +380,18 @@ Distilled from conversation, created: YYYY-MM-DD
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/skill/list` | Get the list of all Skills |
-| GET | `/api/skill/:name` | Get a single Skill's full definition |
-| POST | `/api/skill/import` | Import a new Skill |
-| POST | `/api/skill/:name/toggle` | Toggle enable / disable |
-| DELETE | `/api/skill/:name` | Delete a Skill |
-| POST | `/api/skill/:name/run` | Run a Workflow Skill |
+| GET | `/api/skill/list` | List all Skills |
+| GET | `/api/skill/detail?name=<skill>` | Full definition of one Skill |
+| GET | `/api/skill/markdown?name=<skill>` | Raw `SKILL.md` of a Skill |
+| GET | `/api/skill/resource?name=<skill>&path=<rel>` | Read a bundled resource file |
+| GET | `/api/skill/agent-prompt` / `/api/skill/agent-prompts` | Prompt of one / all Agent-type Skills |
+| POST | `/api/skill/run` | Run a Workflow Skill (`name` + `params`) |
+| POST | `/api/skill/import` | Import a new Skill from a step structure |
+| POST | `/api/skill/import-zip` / `/api/skill/import-url` | Import from a zip archive / remote URL |
+| POST | `/api/skill/save-markdown` | Save / update `SKILL.md` (distilling a conversation into a Skill) |
+| POST | `/api/skill/toggle` | Enable / disable |
+| POST | `/api/skill/delete` | Delete a Skill |
+| POST | `/api/skill/reload` | Rescan the skills directory (required after editing Agent source) |
 
 ---
 
@@ -401,10 +420,13 @@ Config file path: `~/.ai-helper-agent/config.json`
 
 | Method | Path | Description |
 | --- | --- | --- |
-| GET | `/api/mcp/status` | Get the status of all MCP Servers |
-| POST | `/api/mcp/:serverId/connect` | Connect a specific MCP Server |
-| POST | `/api/mcp/:serverId/disconnect` | Disconnect |
-| GET | `/api/mcp/tools` | Get the list of all MCP tools |
+| GET | `/api/mcp/servers` | All MCP Servers with their connection state (there is no separate `/api/mcp/status`) |
+| POST | `/api/mcp/servers` | Add / save an MCP Server config |
+| DELETE | `/api/mcp/servers` | Remove an MCP Server config |
+| POST | `/api/mcp/servers/connect` / `/disconnect` | Connect / disconnect a given Server |
+| POST | `/api/mcp/servers/toggle` | Enable / disable a given Server |
+| GET | `/api/mcp/tools` | Tool inventory exposed by all Servers |
+| POST | `/api/mcp/call` | Invoke an MCP tool |
 
 ### How it works
 
@@ -511,8 +533,8 @@ All operations are recorded to audit logs under `~/.ai-helper-agent/logs/`.
 ### Log query API
 
 ```
-GET /api/logs?date=2026-01-15&category=security&limit=50&offset=0
-GET /api/logs/dates
+POST /api/logs/query   { "category": "security", "limit": 50 }
+→ { success, entries: [...], total, dates: ["2026-01-15", ...] }  # last 7 days by default
 ```
 
 - `date` — date filter (YYYY-MM-DD), defaults to today

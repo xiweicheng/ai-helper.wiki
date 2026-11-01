@@ -35,8 +35,8 @@ Save multiple config profiles (endpoint / key / model list), then in the side pa
 **Q: How do I enable image recognition?**
 In the options page "**Image Recognition**" tab, enable the global switch; you can optionally configure a separate Vision API Base / Key / Model (if not set, the main config is reused).
 
-**Q: Do 40+ tools consume a lot of tokens?**
-Several token optimizations are built in and need no configuration: **tool pre-selection** uses one lightweight API call to narrow the 40+ built-in tools down to 5–10 relevant ones, and repeated tool calls within a single reasoning run hit the **result cache** instead of consuming again.
+**Q: Do the 46 tools consume a lot of tokens?**
+Repeated tool calls inside one reasoning run hit the **result cache** instead of consuming tokens again, and the token budget is computed from the model context window, backed by three-level pressure monitoring and threshold-based batch compaction — none of that needs configuration. Optional **tool pre-selection** uses one lightweight API call to narrow the 46 built-in tools down to 5–10 relevant ones; it has been removed from the settings page and ships disabled, so enable it by importing `enableToolPreselect: true`.
 
 **Q: Does the reflection system slow things down?**
 Reflection is **off by default** (master switch). When enabled, it decides whether to revise / re-run based on thresholds, which adds extra calls but improves answer quality. You can enable only post-reflection if you like.
@@ -97,7 +97,7 @@ Make sure the Agent service is running (`ai-helper-agent status`), and check whe
 Use `ai-helper-agent start -b` or `aha start -b` for background daemon mode. Use `ai-helper-agent stop` to stop it, and `ai-helper-agent status` to check its status.
 
 **Q: Does the Agent log its operations?**
-Yes. All file reads/writes, command executions, and security events are recorded in audit logs at `~/.ai-helper-agent/logs/` in JSON Lines format, keeping up to 30 log files (a single file over 10MB is auto-cleaned). Queryable via `/api/logs`.
+Yes. All file reads/writes, command executions, and security events are recorded in audit logs at `~/.ai-helper-agent/logs/` in JSON Lines format, keeping up to 30 log files (a single file over 10MB is auto-cleaned). Queryable via `/api/logs/query`.
 
 **Q: What's the security policy for command execution?**
 Three tiers: **blacklist** (e.g. `rm -rf /`) is always blocked; **graylist** (e.g. `sudo`, `npm install -g`) requires confirmation; **whitelist** regular commands pass through directly. See **[Agent Service → Security Mechanisms](Agent-Service-EN#security-mechanisms)**.

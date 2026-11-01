@@ -62,7 +62,8 @@ npm start
 --background, -b    后台运行（守护进程模式）
 --port <端口>       监听端口，默认 18910
 --host <地址>       监听地址，默认 127.0.0.1
---workdir <目录>    工作目录（文件读写限制在此范围内）
+--workdir <目录>    工作目录（文件读写限制在此范围内，默认 ~/.ai-helper-agent/workspace）
+--lang <语言>       界面与日志语言 zh / en（默认按系统语言自动检测）
 ```
 
 ---
@@ -78,6 +79,10 @@ npm start
 | `ai-helper-agent paircode` | 查看配对码 |
 | `ai-helper-agent config` | 查看当前配置 |
 | `ai-helper-agent rag status` / `rag install` | 检测 RAG 依赖可用性 / 一键安装 RAG 依赖 |
+| `ai-helper-agent asr status` / `asr install` | 检测语音识别依赖可用性 / 一键安装语音识别依赖 |
+| `ai-helper-agent update` | 检查并更新到最新版（`--check` 仅检查不安装） |
+| `ai-helper-agent uninstall` | 一键卸载代理端（进程 + `~/.ai-helper-agent`） |
+| `ai-helper-agent autostart on` / `off` | 开机自启管理 |
 | `ai-helper-agent help` | 显示帮助信息 |
 | `ai-helper-agent --version` / `-v` | 显示版本号 |
 
@@ -178,9 +183,9 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 
 ### 其他保护
 
-- **环境变量白名单**（约 40 个），`TERM=dumb` 禁用交互式命令
+- **环境变量白名单**（57 个），`TERM=dumb` 禁用交互式命令
 - **脚本保护**：写入 `.sh` / `.py` / `.js` 等自动去除执行权限
-- **大小限制**：请求体 10MB，单文件 50MB
+- **大小限制**：请求体 / 流式上传上限 200MB，单文件读写上限 50MB（`fileMaxSize`）
 
 ---
 
@@ -204,11 +209,13 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | --- | --- | --- |
 | `port` | 监听端口 | 18910 |
 | `host` | 监听地址 | 127.0.0.1 |
-| `workdir` | 默认工作目录 | 启动时当前目录 |
-| `allowedPaths` | 额外允许访问的目录列表 | `[]` |
+| `workdir` | 默认工作目录 | `~/.ai-helper-agent/workspace` |
+| `allowedPaths` | 允许访问的目录白名单（沙箱判定依据） | `[~/.ai-helper-agent/workspace]` |
 | `pairCodeTTL` | 配对码有效期（秒） | 30 |
 | `commandTimeout` | 命令执行超时（毫秒） | 300000（5 分钟） |
 | `fileMaxSize` | 文件读写最大字节数 | 52428800（50MB） |
+| `ragUrlIngest` | 知识库 URL 导入的内网访问闸（`allowPrivateNetwork` **且** 命中 `allowedPrivateHosts` 才放行，默认全关） | 均关闭 |
+| `memoryEmbedding` | 长期记忆语义召回的 embedding 配置（`enabled` 默认关；`apiKey` 只落本地、对外响应一律脱敏为 `hasApiKey`） | `enabled: false` |
 
 ---
 
@@ -220,7 +227,7 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | --- | --- | --- |
 | POST | `/api/pair` | 配对认证 |
 | GET | `/api/status` | 健康检查（版本号、平台信息、搜索工具可用性） |
-| POST | `/api/shutdown` | 关闭代理服务（仅限本地访问） |
+| POST | `/api/shutdown` | 关闭代理服务（本机来源免认证；远程来源必须带 Bearer Token） |
 
 ### 需要认证（Bearer Token）
 
@@ -239,10 +246,16 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | POST | `/api/fs/search_content` | 搜索文件内容（rg 优先，Node.js 回退） |
 | POST | `/api/exec` | 执行系统命令 |
 | POST | `/api/exec/stop` | 停止命令执行 |
-| GET | `/api/exec/running` | 运行中的进程列表 |
-| GET | `/api/status/detail` | 详细信息（含工作目录、配对码、搜索工具） |
-| GET | `/api/logs` | 查询审计日志（支持 date/category/limit/offset） |
-| GET | `/api/logs/dates` | 获取可用日志日期列表 |
+| GET | `/api/status/detail` | 详细信息（工作目录、配对码、搜索工具、`runningProcesses` 运行中的命令列表） |
+| POST | `/api/exec/detach` | 把正在执行的命令转入后台托管（不再占住工具超时） |
+| POST | `/api/fs/mkdir` / `/api/fs/rename` / `/api/fs/move` | 建目录 / 重命名 / 移动 |
+| POST | `/api/fs/download` / `/api/fs/download-multi` | 单文件下载 / 多文件打包下载 |
+| POST | `/api/documents/extract-images` | 从 docx / pdf / xlsx 附件中抽取图片 |
+| POST | `/api/browser/open` | 在浏览器打开指定 URL |
+| GET | `/api/heartbeat` | 心跳：只刷新「插件在线」时间戳，不返回任何敏感信息 |
+| POST | `/api/config/workdir` / `/api/config/workdir/unbind` | 设置 / 解绑会话工作目录 |
+| POST | `/api/config/allowed-paths/remove` / `/api/config/pick-directory` | 移除白名单目录 / 拉起系统目录选择器 |
+| POST | `/api/logs/query` | 查询审计日志（`limit` 默认 200、上限 500 / `category` / `offset`；默认一次返回最近 7 天，响应里带回 `dates`） |
 | POST | `/api/agent/restart` | 在线重启 Agent |
 | POST | `/api/agent/update` | 在线更新 Agent |
 | POST | `/api/trash/restore` | 从回收站恢复文件 |
@@ -367,11 +380,17 @@ enabled: true
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/api/skill/list` | 获取所有 Skill 列表 |
-| GET | `/api/skill/:name` | 获取单个 Skill 完整定义 |
-| POST | `/api/skill/import` | 导入新 Skill |
-| POST | `/api/skill/:name/toggle` | 切换启用 / 停用状态 |
-| DELETE | `/api/skill/:name` | 删除 Skill |
-| POST | `/api/skill/:name/run` | 执行 Workflow Skill |
+| GET | `/api/skill/detail?name=<技能名>` | 获取单个 Skill 完整定义 |
+| GET | `/api/skill/markdown?name=<技能名>` | 读取技能的 `SKILL.md` 原文 |
+| GET | `/api/skill/resource?name=<技能名>&path=<相对路径>` | 读取技能目录下的附带资源文件 |
+| GET | `/api/skill/agent-prompt` / `/api/skill/agent-prompts` | 取单个 / 全部 Agent 型技能的提示词 |
+| POST | `/api/skill/run` | 执行 Workflow Skill（`name` + `params`） |
+| POST | `/api/skill/import` | 以步骤结构导入新 Skill |
+| POST | `/api/skill/import-zip` / `/api/skill/import-url` | 从 zip 包 / 远程 URL 导入 Skill |
+| POST | `/api/skill/save-markdown` | 保存 / 更新 `SKILL.md`（对话沉淀成技能走这条） |
+| POST | `/api/skill/toggle` | 切换启用 / 停用 |
+| POST | `/api/skill/delete` | 删除 Skill |
+| POST | `/api/skill/reload` | 重新扫描技能目录（改过源码后必调） |
 
 ---
 
@@ -400,10 +419,13 @@ enabled: true
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/mcp/status` | 获取所有 MCP Server 状态 |
-| POST | `/api/mcp/:serverId/connect` | 连接指定 MCP Server |
-| POST | `/api/mcp/:serverId/disconnect` | 断开连接 |
-| GET | `/api/mcp/tools` | 获取所有 MCP 工具列表 |
+| GET | `/api/mcp/servers` | 获取所有 MCP Server 及其连接状态（不存在单独的 `/api/mcp/status`） |
+| POST | `/api/mcp/servers` | 新增 / 保存一个 MCP Server 配置 |
+| DELETE | `/api/mcp/servers` | 移除一个 MCP Server 配置 |
+| POST | `/api/mcp/servers/connect` / `/disconnect` | 连接 / 断开指定 Server |
+| POST | `/api/mcp/servers/toggle` | 启用 / 停用指定 Server |
+| GET | `/api/mcp/tools` | 获取所有 Server 暴露的工具清单 |
+| POST | `/api/mcp/call` | 调用某个 MCP 工具 |
 
 ### 工作原理
 
@@ -510,8 +532,8 @@ Agent 优先使用系统原生搜索工具，不可用时自动回退到 Node.js
 ### 日志查询 API
 
 ```
-GET /api/logs?date=2026-01-15&category=security&limit=50&offset=0
-GET /api/logs/dates
+POST /api/logs/query   { "category": "security", "limit": 50 }
+→ { success, entries: [...], total, dates: ["2026-01-15", ...] }  // 默认覆盖最近 7 天
 ```
 
 - `date` - 日期筛选 (YYYY-MM-DD)，不传默认今天

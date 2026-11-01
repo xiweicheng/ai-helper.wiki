@@ -53,7 +53,7 @@ A complete built-in image annotation capability — edit images in the preview b
 The project uses the **ReAct (Reasoning + Acting)** pattern as its core reasoning engine:
 
 1. **Dynamic MCP tool injection**: pulls the latest MCP tool list from the Agent before each reasoning round
-2. **Tool pre-selection**: before calling the main model, a lightweight API call decides which tools are needed, reducing 40+ built-in tools to 5–10 relevant ones and greatly cutting token consumption (simple questions can skip the loop and answer directly)
+2. **Tool pre-selection** (off by default): before calling the main model, a lightweight API call decides which tools are needed, narrowing the 46 built-in tools down to 5–10 relevant ones and cutting token consumption (simple questions can skip the loop and answer directly). The switch has been removed from the settings page and ships disabled — enable it by importing `enableToolPreselect: true`; it only kicks in once more than 10 tools are registered
 3. **Reasoning loop**: LLM thinks → decides to call a tool → executes the tool → feeds back the result → continues reasoning
 4. **Token budget management**: dynamically computes the available budget (80%) from the model's context window, truncates by token count, and preserves `tool_calls` / `tool` message pairing integrity
 5. **Context pressure monitoring**: three-level monitoring (safe / warning / critical) that automatically triggers summary compression

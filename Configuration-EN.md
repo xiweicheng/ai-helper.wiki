@@ -301,6 +301,8 @@ Requires a **connected agent**. On an agent too old to expose `manage` the panel
 | --- | --- | --- |
 | Extension config | `chrome.storage.local` | API Key, ReAct params, models, image recognition, toolbar, provider profiles, etc. |
 | Chat sessions | IndexedDB (`ai-helper-db`) | Active sessions + archived sessions |
+| Todo list | IndexedDB (`todos`) + `todoStatsLog` | Items plus the last 90 days of completion stats |
+| Session goals | `chrome.storage.local.sessionGoals` | Goal text / progress / budget / approval; a cold-start mirror only — the checkpoint scene is authoritative |
 | UI prototypes | IndexedDB | Associated by session |
 | Toolbar config | `chrome.storage.local` | Tool list, ordering, domain blocklist |
 | Input history | `chrome.storage.local` | Auto-deduplicated |

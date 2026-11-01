@@ -2,7 +2,7 @@
 
 # Built-in Tools Reference
 
-AI Helper ships with **40+ configurable tools** and can be dynamically extended via the MCP protocol. This page lists all tools by category and their purposes for quick reference.
+AI Helper ships with **46 configurable tools** and can be dynamically extended via the MCP protocol. This page lists all tools by category and their purposes for quick reference.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Core Features](Core-Features-EN) · [Agent Service](Agent-Service-EN)
 
@@ -12,7 +12,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 | Category | Count | Description |
 | --- | --- | --- |
-| [Content Extraction](#content-extraction-6) | 6 | Read page content, structured data, and interactive elements |
+| [Content Extraction](#content-extraction-7) | 7 | Read page content, structured data, and interactive elements |
 | [Page Interaction](#page-interaction-5) | 5 | Click, scroll, wait, dialog handling |
 | [Forms & Input](#forms--input-4) | 4 | Form filling, keyboard input, file upload, dropdown selection |
 | [Tab Management](#tab-management-2) | 2 | Open / switch / close tabs |
@@ -21,7 +21,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 | [Network Requests](#network-requests-1) | 1 | Make HTTP requests |
 | [Media & Output](#media--output-5) | 5 | Screenshots, clipboard, QR codes, downloads, notifications |
 | [Debugging & Development](#debugging--development-2) | 2 | Page appearance tweaks, CDP debugging |
-| [AI Collaboration](#ai-collaboration-7) | 7 | Clarification, task planning, prototypes, retrieval, dispatch, etc. |
+| [AI Collaboration](#ai-collaboration-8) | 8 | Clarification, task planning, prototypes, retrieval, dispatch, etc. |
 | [Agent Service](#agent-service-5-requires-agent) | 5 | Files, recycle bin, commands, search, Skills |
 | [Long-Term Memory](#long-term-memory-1-requires-agent) | 1 | Cross-session memory storage and retrieval |
 | [Knowledge Base RAG](#knowledge-base-rag-3-requires-agent) | 3 | Knowledge-base retrieval and ingestion |
@@ -29,7 +29,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 ---
 
-## Content Extraction (6)
+## Content Extraction (7)
 
 | Tool | Description |
 | --- | --- |
@@ -39,6 +39,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 | `search_in_page` | Regex search of page text (highlighting supported) |
 | `iframe_content` | Get iframe content (same-origin, nested supported) |
 | `scroll_collect` | Scroll and collect long content (deduplicated aggregation) |
+| `read_image` | Deep-read a single image and return the vision model's text analysis (one of three sources: an image extracted from a document attachment via `file` + `image`, an image file in the Agent working directory via `path`, or an image pasted straight into the chat via `file="chat-images"` + index; pasted images ship only once, so re-read them here) |
 
 ---
 
@@ -120,7 +121,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 
 ---
 
-## AI Collaboration (7)
+## AI Collaboration (8)
 
 | Tool | Description |
 | --- | --- |
@@ -131,6 +132,7 @@ AI Helper ships with **40+ configurable tools** and can be dynamically extended 
 | `dispatch_task` | Dispatch subtasks to sub-Agents (parallel dispatch supported) |
 | `manage_agent` | Manage paired Agents (query status, switch Agents) |
 | `exec_log` | Extract historical execution logs to analyze success paths and failure lessons |
+| `take_note` | Keep a short private working note (decision / finding / constraint / blocker) that survives context compaction via an anchor message |
 
 ---
 
