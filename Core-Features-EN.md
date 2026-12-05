@@ -2,7 +2,7 @@
 
 # Core Features
 
-AI Helper provides **34 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
+AI Helper provides **40 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Built-in Tools Reference](Built-in-Tools-EN) · [Architecture Overview](Architecture-EN)
 
@@ -125,6 +125,7 @@ An ordinary task is ask-once / answer-once. Light the 🎯 chip to the right of 
 - **Approval only comes from the panel switch** — goals created by intent detection never auto-approve sensitive actions; pausing, clearing or revoking approval withdraws the grant immediately
 - **Attachments are remembered** — the goal keeps a dependency list (images / files / pages / knowledge bases, at most 12, names only) and the anchor explains why each decays; images pasted into the chat stay re-readable from round 2 via `read_image`
 - **Only two switches** — the master switch and intent detection (a zero-token regex that recognizes "run in goal mode until done" and turns the goal on with a revocable toast). Turn / time budgets, stall threshold, evaluator failure cap and objective verification are fixed internal defaults
+- **Close button** — the goal bar carries a direct "Close" action to end goal mode without going through the Clear confirmation
 
 ## 3. Multi-Assistant & Collaboration
 
@@ -138,6 +139,7 @@ Create and manage multiple custom AI assistants, each with its own system prompt
 - **Tool filtering**: each assistant can have its own toolset to avoid context bloat
 - **Subtask dispatch**: `dispatch_task` supports parallel dispatch; sub-Agents execute independently and return results
 - **Agent persistence**: based on `chrome.storage.local`, survives restarts
+- **AI create / edit assistant wizard**: describe the need in natural language to let AI generate a custom assistant; an existing assistant can also be handed to AI for rewriting / tuning
 
 ### 3.2 Skill System
 
@@ -224,6 +226,7 @@ Hovering an assistant message generates a floating navigation menu:
 - Auto-extracts H1–H6 headings
 - Floating panel with smooth scrolling to the target
 - 1.5s highlight flash effect
+- **Question-density dots**: the message-jump navigator renders density markers by question count, merging dense clusters and highlighting the current item; locating and scroll restoration are adapted to `content-visibility` layouts
 
 ### 4.5 Message Search
 
@@ -264,6 +267,7 @@ One-click bookmarking of important AI answers:
 - **Full Markdown support**: code blocks (with line numbers, copy button, language label), tables (exportable to Excel / copy as Markdown), quotes, lists
 - **Three-phase placeholder strategy**: Mermaid → code blocks → tables are extracted as placeholders in order, then restored after rendering
 - **Mermaid diagrams**: flowcharts, sequence diagrams, Gantt charts, etc., with zoom (`Ctrl+wheel`), drag-pan, PNG download, copy to clipboard, and source view
+- **Rendering stability**: on failure the source is auto-repaired and retried; `.mermaid` elements render one by one (not in a batch) to avoid a batch DOM-reference invalidation after session switches; failures only log a debug line
 - **Inline Markdown in table cells**: bold, italic, code, strikethrough
 
 ### 4.9 UI Prototype Preview System
@@ -307,6 +311,19 @@ Running several tasks at once fills the tab strip, and "not looking right now" i
 - **Running-session dock** — a rail of chips on the left edge shows other sessions as running / queued / done; the tooltip leads with the question you asked, and one click jumps there and highlights it
 - **Edge cases** — a running or queued session refuses to be archived; a long list collapses into `+N`; a wedged status (background no longer knows it and 90s without updates) greys out and becomes removable
 
+### 4.13 Session Recycle Bin (soft delete + 30-day expiry)
+
+Deleting a session is no longer permanent — it is a soft delete into a recycle bin, guarding against accidental deletion. Semantically distinct from the archive area (which keeps sessions forever):
+
+- **Soft delete** — deletion writes `deletedAt`; messages / checkpoint / working-directory binding are kept; sessions with still-running jobs are counted to avoid deleting an in-flight session
+- **Recycle bin** — a new entry in the all-sessions panel lists trashed sessions by deletion time, computing remaining days (expires today / N days left); clicking a row restores and jumps into it; single permanent delete and empty-bin are available
+- **Auto-purge on expiry** — trashed sessions older than 30 days are physically removed by a background sweeper
+
+### 4.14 First-use Onboarding Wizard & Unconfigured-Model Guidance
+
+- On first use with no model configured, an onboarding wizard guides the user through API key / model / endpoint setup; with no model configured the chat entry shows explicit guidance instead of failing silently
+- The wizard is width-limited and centered, with an explicit close button in the top-right (clicking the mask does not auto-close, preventing accidental dismissal)
+
 ## 5. Web Operations & Local Capabilities
 
 ### 5.1 Text-Selection Floating Toolbar
@@ -319,6 +336,7 @@ Selecting text on any web page pops up a frosted-glass floating toolbar:
 - **Follow-up input**: inline input box for direct follow-up questions
 - **Result panel**: draggable, resizable floating panel with Markdown rendering and a lock to prevent closing
 - **Suggested follow-ups**: auto-generated follow-up buttons in AI responses
+- **Custom Q&A & tool calls**: a "manage" entry in the top-right configures custom prompts for one-tap custom Q&A; the floating answer panel supports tool calls, so answers are no longer text-only
 - **Config options**: icon-compact mode, direct count display, domain blocking, temporary hide
 
 ### 5.2 Deep Shadow DOM Penetration
@@ -354,6 +372,9 @@ After connecting the Agent service, browse and manage the local file system dire
 - **Upload**: button selection and drag-and-drop upload, streaming HTTP upload (up to 3 concurrent), with progress panel and cancel
 - **Download**: streaming download with progress bar, cancel support, auto-ZIP for directories
 - **Virtual scrolling**: auto-enabled when there are more than 200 file items, rendering only the visible area
+- **Right-click action menu**: file / directory rows expose copy path / rename / delete / move and other common actions via right-click
+- **Multi-select drag**: select several files and drag the whole batch to a target directory or breadcrumb node to move them, with per-file success / failure feedback
+- **Per-session memory**: the workspace panel remembers each session's last view (File / Git) and selected repo, restoring them on switch-back; breadcrumbs support `Ctrl` / `⌘` + click to copy that level's path
 
 ### 5.5 File Preview
 
@@ -381,6 +402,17 @@ Create scheduled tasks that automatically run preset instructions at specified t
 - **Run history**: records status, duration, and errors for each run (up to 50 entries)
 - **Desktop notification**: task completion / failure triggers a desktop alert per the "Scheduled task notification" switch (on by default — especially important since background runs have no other alert channel); click the notification to open the side panel
 - **End conditions**: interval tasks support "max run count" and "deadline" for auto-disable
+
+### 5.7 Git Source-Control Panel (SCM)
+
+A **File / Git** view switch on the workspace panel opens an in-sidebar Git workflow — no need to switch to a terminal. Requires the local Agent and a detected Git repository in the working directory; when none is detected, a "recheck" entry clears the cache and re-probes (and never leaves the button stuck on "checking…"):
+
+- **Changes / History tabs**: Changes (staged / unstaged grouping, list / tree toggle, stage-all / unstage-all); History (commit list, search by message / author / hash, author filter, paginated load-more)
+- **Full branch lifecycle**: switch / create / merge / rename / delete, set / unset upstream, delete remote branches; merge supports `--no-ff` and squash; deleting an unmerged branch requires forced confirmation
+- **AI-generated commit messages**: reads the current diff and produces a Conventional Commits message to fill the commit input; committing with nothing staged auto-stages
+- **History signatures & right-click actions**: commits show a GPG signature badge (signed / bad signature / unverified); right-click on a commit or file change supports revert and cherry-pick
+- **Ignore rules / Stash / repo maintenance**: visual add/remove + raw edit for `.gitignore`, plus local ignore rules (`.git/info/exclude`); stash, pull/push; repo maintenance covers reflog recovery, tag management, worktrees, and editing the remote URL
+- **Discovery & memory**: repo discovery uses a TTL cache; the workspace panel remembers each session's view and selected repo; breadcrumbs support `Ctrl` / `⌘` + click to copy a level's path
 
 ---
 

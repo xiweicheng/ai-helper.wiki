@@ -8,7 +8,7 @@
 
 [![Microsoft Edge](https://img.shields.io/badge/Microsoft_Edge-%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/xiweicheng/ai-helper/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.7.0-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
+[![Version](https://img.shields.io/badge/Version-2.10.0-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
 
 </div>
 
@@ -25,7 +25,7 @@
 | 页面 | 内容简介 |
 | --- | --- |
 | **[安装与快速开始](Quick-Start)** | 三种安装方式、打开侧边栏、配置 API Key、30 秒跑通第一个任务 |
-| **[核心功能](Core-Features)** | 自动填表、一键总结、定时任务、知识库问答、侧边栏待办、目标模式等 37 项能力详解 |
+| **[核心功能](Core-Features)** | 自动填表、一键总结、定时任务、知识库问答、侧边栏待办、目标模式、Git 源代码管理、会话回收站等 40 项能力详解 |
 | **[语音输入（本地 STT）](Voice-Input-Local-STT)** | 用说的代替打字：三段式启用、模型包准备、`Alt+V` 与草稿规则、隐私与资源占用 |
 | **[内建工具参考](Built-in-Tools)** | 46 内建工具分类速查：页面操作、表单输入、文件读写、终端命令、MCP 扩展 |
 | **[代理服务](Agent-Service)** | 本地 Agent 的安装、配对、安全机制（三级安全 + 回收站）、知识库 RAG 与 API |
