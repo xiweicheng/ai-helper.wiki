@@ -488,7 +488,7 @@ Agent-side file deletions default to soft delete — moved to the recycle bin in
 
 - **Soft-delete protection**: deleted files are auto-moved to `~/.ai-helper-agent/.trash/` with the original path and time recorded
 - **7-day retention**: expired files are auto-cleaned (opportunistic cleanup before operations + periodic cleanup every 6 hours)
-- **One-click restore**: restore to the original path via the `agent_trash` tool
+- **One-click restore**: restore to the original path via `agent_file(action=trash_restore)`
 - **API integration**: `/api/fs/delete` uses the recycle bin by default; `/api/trash/restore` and `/api/trash/list` provide the interfaces
 
 ### Agent Restart & Auto-Update

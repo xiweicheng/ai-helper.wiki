@@ -90,11 +90,12 @@ AI Helper 内建 **46 项可配置工具**，并可通过 MCP 协议动态扩展
 
 ---
 
-## 网络请求（1）
+## 网络请求（2）
 
 | 工具 | 说明 |
 | --- | --- |
 | `fetch_url` | HTTP 请求（支持超时、重试、指数退避、AbortSignal 取消传播） |
+| `web_search` | 联网搜索（需先配置搜索供应商：Tavily / Brave / Serper / SerpAPI / 博查 / 智谱 / DeepSeek / SearXNG / 自定义接口；返回标题、URL、摘要，结果按不可信外部内容处理） |
 
 ---
 
@@ -105,7 +106,7 @@ AI Helper 内建 **46 项可配置工具**，并可通过 MCP 协议动态扩展
 | `capture_page` | 页面截图（支持下载 / 视觉分析 / 下载+分析三种模式，仅可视区截图） |
 | `clipboard` | 剪贴板操作（复制 / 粘贴 / 获取页面选中文本） |
 | `qrcode` | 生成二维码（QRCode 库 + Canvas 降级） |
-| `download_file` | 下载文件（**需确认**） |
+| `download_file` | 下载文件与下载管理（start/list/status/cancel，start **需确认**） |
 | `notify` | 桌面通知 |
 
 ---
@@ -115,7 +116,7 @@ AI Helper 内建 **46 项可配置工具**，并可通过 MCP 协议动态扩展
 | 工具 | 说明 |
 | --- | --- |
 | `inject_css` | 修改页面外观（注入样式表 / 内联样式 / 高亮文本） |
-| `debug_page` | 通过 Chrome DevTools Protocol 高级调试页面（attach → 操作 → detach），支持原生输入事件、XHR/fetch 抓包、页面上下文求值、全页截图、设备模拟等 |
+| `debug_page` | 通过 Chrome DevTools Protocol 高级调试页面（attach → 操作 → detach），支持原生输入事件、XHR/fetch 抓包、Console 输出录制（含未捕获异常）、页面上下文求值、全页截图、设备模拟等 |
 
 ---
 
@@ -134,12 +135,11 @@ AI Helper 内建 **46 项可配置工具**，并可通过 MCP 协议动态扩展
 
 ---
 
-## 代理服务（5，需安装 Agent）
+## 代理服务（4，需安装 Agent）
 
 | 工具 | 说明 |
 | --- | --- |
-| `agent_file` | 文件操作（read / write / list / delete / download，路径沙箱） |
-| `agent_trash` | 回收站管理（列出 / 恢复已删除文件） |
+| `agent_file` | 文件操作（read / write / list / delete / download / trash_list / trash_restore，路径沙箱） |
 | `agent_exec` | 执行终端命令（黑 / 灰 / 白名单三级安全，支持 force / timeout） |
 | `agent_search` | 搜索文件（按文件名或内容，fd / ripgrep 加速） |
 | `agent_skill` | Skill 加载与执行（load / run 两种 action） |
@@ -176,7 +176,7 @@ AI Helper 内建 **46 项可配置工具**，并可通过 MCP 协议动态扩展
 
 以下工具操作前会弹出确认对话框（**5 分钟超时自动拒绝**，由 `reactConfig.toolConfirmationEnabled` 总开关控制，关闭后敏感操作直接放行）：
 
-- `manage_tab`（close action）、`download_file`、`manage_cookies`、`manage_storage`（clear action）
+- `manage_tab`（close action）、`download_file`（start action）、`manage_cookies`、`manage_storage`（clear action）
 - `agent_file`（delete action）、`agent_exec`
 
 > 💡 **并发排队与计时起点**：并行子任务可能同时请求多条确认 / 澄清。两类弹窗共用一个**单模态闸门**，按 FIFO **逐条呈现**（同一时刻只弹一个，当前弹窗上会告知「另有 N 条待确认」/「另有 N 条待澄清」），不会出现后一个遮住前一个、点不到按钮的情况。超时倒计时只在某条**真正显示出来**之后才开始消耗 —— 排队中的请求不计时，因此不存在「没机会拒绝就被判拒」。面板关闭或弹窗无法送达时按 **fail-closed** 立即拒绝，不白等 5 分钟。

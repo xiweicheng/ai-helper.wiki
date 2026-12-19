@@ -479,7 +479,7 @@ AI Helper 具备长期记忆能力，可跨会话存储和检索用户信息：
 
 - **软删除保护**：删除文件自动移至 `~/.ai-helper-agent/.trash/`，记录原路径和时间
 - **7 天保留期**：过期文件自动清理（操作前投机式清理 + 每 6 小时定期清理）
-- **一键恢复**：通过 `agent_trash` 工具可恢复到原路径
+- **一键恢复**：通过 `agent_file(action=trash_restore)` 可恢复到原路径
 - **API 集成**：`/api/fs/delete` 默认走回收站，`/api/trash/restore` 和 `/api/trash/list` 提供接口
 
 ### Agent 重启与自动更新

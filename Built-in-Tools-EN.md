@@ -136,12 +136,11 @@ AI Helper ships with **46 configurable tools** and can be dynamically extended v
 
 ---
 
-## Agent Service (5, requires Agent)
+## Agent Service (4, requires Agent)
 
 | Tool | Description |
 | --- | --- |
-| `agent_file` | File operations (read / write / list / delete / download, path sandbox) |
-| `agent_trash` | Recycle bin management (list / restore deleted files) |
+| `agent_file` | File operations (read / write / list / delete / download / trash_list / trash_restore, path sandbox) |
 | `agent_exec` | Run terminal commands (black / gray / white-list three-tier security, force / timeout supported) |
 | `agent_search` | Search files (by file name or content, fd / ripgrep accelerated) |
 | `agent_skill` | Skill loading and execution (load / run actions) |

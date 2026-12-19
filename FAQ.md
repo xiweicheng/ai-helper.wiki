@@ -101,7 +101,7 @@ cd agent && npm install && npm start
 三级安全：**黑名单**（如 `rm -rf /`）始终拦截；**灰名单**（如 `sudo`、`npm install -g`）需确认；**白名单**常规命令直接放行。详见 **[代理服务 → 安全机制](Agent-Service#安全机制)**。
 
 **Q：删除的文件能恢复吗？**
-能。Agent 端删除默认为**软删除**，文件进入 `~/.ai-helper-agent/.trash/`，保留 7 天。可通过 `agent_trash` 工具或 `/api/trash/restore` 恢复。
+能。Agent 端删除默认为**软删除**，文件进入 `~/.ai-helper-agent/.trash/`，保留 7 天。可通过 `agent_file(action=trash_restore)` 工具或 `/api/trash/restore` 恢复。
 
 **Q：如何更新 Agent？**
 支持在线更新：调用 `/api/agent/update` 会执行 `npm install -g ai-helper-agent@latest` 并自动重启（90s 超时保护）。也可手动 `npm install -g ai-helper-agent@latest`。

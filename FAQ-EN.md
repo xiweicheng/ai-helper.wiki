@@ -103,7 +103,7 @@ Yes. All file reads/writes, command executions, and security events are recorded
 Three tiers: **blacklist** (e.g. `rm -rf /`) is always blocked; **graylist** (e.g. `sudo`, `npm install -g`) requires confirmation; **whitelist** regular commands pass through directly. See **[Agent Service → Security Mechanisms](Agent-Service-EN#security-mechanisms)**.
 
 **Q: Can deleted files be recovered?**
-Yes. Deletions on the Agent side are **soft deletes** by default; files go to `~/.ai-helper-agent/.trash/` and are kept for 7 days. Restore via the `agent_trash` tool or `/api/trash/restore`.
+Yes. Deletions on the Agent side are **soft deletes** by default; files go to `~/.ai-helper-agent/.trash/` and are kept for 7 days. Restore via `agent_file(action=trash_restore)` or `/api/trash/restore`.
 
 **Q: How do I update the Agent?**
 Online update is supported: calling `/api/agent/update` runs `npm install -g ai-helper-agent@latest` and auto-restarts (with a 90s timeout guard). You can also manually run `npm install -g ai-helper-agent@latest`.
