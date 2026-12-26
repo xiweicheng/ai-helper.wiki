@@ -2,7 +2,7 @@
 
 # Built-in Tools Reference
 
-AI Helper ships with **46 configurable tools** and can be dynamically extended via the MCP protocol. This page lists all tools by category and their purposes for quick reference.
+AI Helper ships with **48 configurable tools** and can be dynamically extended via the MCP protocol. This page lists all tools by category and their purposes for quick reference.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Core Features](Core-Features-EN) · [Agent Service](Agent-Service-EN)
 
@@ -18,11 +18,11 @@ AI Helper ships with **46 configurable tools** and can be dynamically extended v
 | [Tab Management](#tab-management-2) | 2 | Open / switch / close tabs |
 | [Bookmarks & History](#bookmarks--history-1) | 1 | Search browser bookmarks and history |
 | [Storage Management](#storage-management-2) | 2 | Cookies, localStorage management |
-| [Network Requests](#network-requests-1) | 1 | Make HTTP requests |
+| [Network Requests](#network-requests-2) | 2 | Make HTTP requests, web search |
 | [Media & Output](#media--output-5) | 5 | Screenshots, clipboard, QR codes, downloads, notifications |
 | [Debugging & Development](#debugging--development-2) | 2 | Page appearance tweaks, CDP debugging |
-| [AI Collaboration](#ai-collaboration-8) | 8 | Clarification, task planning, prototypes, retrieval, dispatch, etc. |
-| [Agent Service](#agent-service-5-requires-agent) | 5 | Files, recycle bin, commands, search, Skills |
+| [AI Collaboration](#ai-collaboration-10) | 10 | Clarification, task planning, prototypes, retrieval, dispatch, todos and schedules |
+| [Agent Service](#agent-service-4-requires-agent) | 4 | Files, recycle bin, commands, search, Skills |
 | [Long-Term Memory](#long-term-memory-1-requires-agent) | 1 | Cross-session memory storage and retrieval |
 | [Knowledge Base RAG](#knowledge-base-rag-3-requires-agent) | 3 | Knowledge-base retrieval and ingestion |
 | [MCP Tools](#mcp-tools-dynamic-extension) | dynamic | Third-party tools extended via the MCP protocol |
@@ -92,11 +92,12 @@ AI Helper ships with **46 configurable tools** and can be dynamically extended v
 
 ---
 
-## Network Requests (1)
+## Network Requests (2)
 
 | Tool | Description |
 | --- | --- |
 | `fetch_url` | HTTP requests (timeout, retry, exponential backoff, AbortSignal cancellation propagation) |
+| `web_search` | Web search (requires a configured provider: Tavily / Brave / Serper / SerpAPI / Bocha / Zhipu / DeepSeek / SearXNG / custom endpoint; returns title, URL and snippet, treated as untrusted external content) |
 
 ---
 
@@ -107,7 +108,7 @@ AI Helper ships with **46 configurable tools** and can be dynamically extended v
 | `capture_page` | Page screenshots (download / visual analysis / download + analysis modes; viewport-only capture) |
 | `clipboard` | Clipboard operations (copy / paste / get selected page text) |
 | `qrcode` | Generate QR codes (QRCode library + Canvas fallback) |
-| `download_file` | Download files (**requires confirmation**) |
+| `download_file` | File downloads and download management (start / list / status / cancel; start **requires confirmation**) |
 | `notify` | Desktop notifications |
 
 ---
@@ -117,11 +118,11 @@ AI Helper ships with **46 configurable tools** and can be dynamically extended v
 | Tool | Description |
 | --- | --- |
 | `inject_css` | Modify page appearance (inject stylesheet / inline style / highlight text) |
-| `debug_page` | Advanced page debugging via the Chrome DevTools Protocol (attach → operate → detach); supports native input events, XHR/fetch capture, page-context evaluation, full-page screenshots, device emulation, etc. |
+| `debug_page` | Advanced page debugging via the Chrome DevTools Protocol (attach → operate → detach); supports native input events, XHR/fetch capture, console recording (including uncaught exceptions), page-context evaluation, full-page screenshots, device emulation, etc. |
 
 ---
 
-## AI Collaboration (8)
+## AI Collaboration (10)
 
 | Tool | Description |
 | --- | --- |
@@ -133,6 +134,8 @@ AI Helper ships with **46 configurable tools** and can be dynamically extended v
 | `manage_agent` | Manage paired Agents (query status, switch Agents) |
 | `exec_log` | Extract historical execution logs to analyze success paths and failure lessons |
 | `take_note` | Keep a short private working note (decision / finding / constraint / blocker) that survives context compaction via an anchor message |
+| `manage_todo` | Todo list management (add / update / complete / delete / query with priority, due date, note and link) |
+| `manage_schedule` | Scheduled-task management (one-shot / interval / Cron; create, enable, run now, view history) |
 
 ---
 

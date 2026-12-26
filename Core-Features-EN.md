@@ -2,7 +2,7 @@
 
 # Core Features
 
-AI Helper provides **40 core capabilities** covering input, reasoning, collaboration, management, and reliability. This page introduces them grouped by topic so you can quickly understand what the extension can do.
+AI Helper provides **49 core capabilities** covering input, reasoning, collaboration, management, terminal, and external integration. This page introduces them grouped by topic so you can quickly understand what the extension can do.
 
 > ← Back to [Wiki Home](Home-EN) · Related: [Built-in Tools Reference](Built-in-Tools-EN) · [Architecture Overview](Architecture-EN)
 
@@ -53,7 +53,7 @@ A complete built-in image annotation capability — edit images in the preview b
 The project uses the **ReAct (Reasoning + Acting)** pattern as its core reasoning engine:
 
 1. **Dynamic MCP tool injection**: pulls the latest MCP tool list from the Agent before each reasoning round
-2. **Tool pre-selection** (off by default): before calling the main model, a lightweight API call decides which tools are needed, narrowing the 46 built-in tools down to 5–10 relevant ones and cutting token consumption (simple questions can skip the loop and answer directly). The switch has been removed from the settings page and ships disabled — enable it by importing `enableToolPreselect: true`; it only kicks in once more than 10 tools are registered
+2. **Tool pre-selection** (off by default): before calling the main model, a lightweight API call decides which tools are needed, narrowing the 48 built-in tools down to 5–10 relevant ones and cutting token consumption (simple questions can skip the loop and answer directly). The switch has been removed from the settings page and ships disabled — enable it by importing `enableToolPreselect: true`; it only kicks in once more than 10 tools are registered
 3. **Reasoning loop**: LLM thinks → decides to call a tool → executes the tool → feeds back the result → continues reasoning
 4. **Token budget management**: dynamically computes the available budget (80%) from the model's context window, truncates by token count, and preserves `tool_calls` / `tool` message pairing integrity
 5. **Context pressure monitoring**: three-level monitoring (safe / warning / critical) that automatically triggers summary compression
@@ -198,6 +198,11 @@ AI Helper has long-term memory that stores and retrieves user information across
 - **Cross-session message delivery**: background tasks append results to the original session when done
 - **Persistent storage**: based on IndexedDB, auto-migrated from legacy `chrome.storage.local`
 - **Export / import**: batch-select sessions and export as `.aihelper.json`
+- **Session favorites**: pin frequently used sessions to a dedicated favorites list
+- **Session switcher (`Alt+W`)**: an Alt+Tab-style overlay; hold the shortcut to cycle through sessions, and create a new one when there is none. Shortcuts are now `Alt+W` to switch and `Alt+Q` to close
+- **In-session find (`Alt+Shift+F`)**: full-text search inside the current session with match highlighting, a hit counter and up/down navigation
+- **Group collapsing**: the session list groups by today / yesterday / earlier, remembers the collapsed state, and group headers support bulk close
+- **Session artifacts drawer**: collects the files a session produced (`src/side_panel/session-artifacts-panel.js`) with sorting, filtering, refresh and hover counts
 
 ### 4.2 Session Export / Import
 
@@ -205,6 +210,7 @@ AI Helper has long-term memory that stores and retrieves user information across
 - **Export format**: `.aihelper.json`, including full message history, execution logs, reflection scores, HTML content, and Agent config
 - **Import compatibility**: supports the new `.aihelper.json` format and the legacy message-array format
 - **Smart file names**: single sessions use the session name; multiple sessions use count + timestamp
+- **Long-content export** (`chat-export.js`): exports now use an isolated document render plus chunked rendering instead of deep-cloning the whole session DOM, so long sessions (images, pseudo-elements, Mermaid) no longer stall or get truncated
 
 ### 4.3 Side Panel Chat Panel
 
@@ -301,6 +307,10 @@ Things that come up mid-conversation no longer need a window switch: the sixth e
 - **Stats view** — completion rate, the four counts, a 7-day completion bar chart, today's added / completed, the streak, and unfinished high-priority items
 - **Turn one item into a prompt** — fill the input box or copy the composed text; a row can also be dragged straight into the chat input
 - **Durable storage** — IndexedDB `todos` plus a 90-day completion log; optimistic updates with serialized writes, and a failure rolls back only that one item with a toast instead of failing silently
+- **Due reminders** — a periodic alarm scans overdue unfinished items and fires a desktop notification, so nothing is missed just because the panel is closed
+- **Views and batch work** — filter by state, sort by priority / due date, search by keyword, batch complete or delete, and hand one todo to the AI to split into sub-steps
+- **Pin and copy note** — important items can be pinned; notes can be copied in one click, and new items can be configured to land at the top
+- **AI prompt hints** — the panel shows how to create or edit todos with a single sentence
 
 ### 4.12 Session Archive & Running-Session Dock
 
@@ -412,7 +422,10 @@ A **File / Git** view switch on the workspace panel opens an in-sidebar Git work
 - **AI-generated commit messages**: reads the current diff and produces a Conventional Commits message to fill the commit input; committing with nothing staged auto-stages
 - **History signatures & right-click actions**: commits show a GPG signature badge (signed / bad signature / unverified); right-click on a commit or file change supports revert and cherry-pick
 - **Ignore rules / Stash / repo maintenance**: visual add/remove + raw edit for `.gitignore`, plus local ignore rules (`.git/info/exclude`); stash, pull/push; repo maintenance covers reflog recovery, tag management, worktrees, and editing the remote URL
-- **Discovery & memory**: repo discovery uses a TTL cache; the workspace panel remembers each session's view and selected repo; breadcrumbs support `Ctrl` / `⌘` + click to copy a level's path
+- **Discovery & memory**: repo discovery uses a TTL cache; the workspace panel remembers each session's view and selected repo; **Git sub-tabs (changes / history / branches) are remembered per session** and their storage keys are reclaimed when the session is cleaned up; breadcrumbs support `Ctrl` / `⌘` + click to copy a level's path
+- **Branches tab and branch chip**: a dedicated Branches tab manages local / remote branches, and the input area shows a branch chip to see and switch the current branch
+- **One-click `git init`**: an empty directory can be initialized straight from the Git panel, no terminal needed
+- **Project-level commit rules**: a `commit-message.md` in the project defines how AI-generated commit messages are written, and the Git panel prefers it over the default Conventional Commits style
 
 ---
 
@@ -481,6 +494,80 @@ Say it instead of typing it, with **audio that never leaves the machine**: the o
 - **Bounded resources** — 5-minute take limit, one concurrent session, engines unloaded after 10 idle minutes; the final pass runs on a worker thread so the Agent stays responsive, and near the RSS threshold it falls back to the draft
 
 > Full setup, model-pack layout and API → **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)**
+
+## 7. Terminal, External Tasks & Project-Level Assets
+
+### 7.1 Interactive Sidebar Terminal
+
+A real interactive shell in the sidebar instead of switching to an editor terminal (`src/side_panel/terminal-panel.js` + `agent/src/terminal/`):
+
+- **A real PTY, not command replay** — the Agent provides a pseudo-terminal via `@homebridge/node-pty-prebuilt-multiarch`, the front end renders with `@xterm/xterm` + `addon-fit`, and a WebSocket carries input/output, so full-screen programs such as `vim` or `top` work
+- **Multiple tabs** — right-click the tab strip to rename / create / close a tab; the terminal area menu offers copy / paste / select all / clear; with a selection `Cmd/Ctrl+C` copies and `Cmd/Ctrl+V` pastes (multi-line paste uses bracketed paste and is not executed line by line)
+- **Auto reconnect** — after the Agent drops, the terminal reconnects with backoff; switching sessions invalidates the working-directory cache so it never runs in a stale directory
+- **Hideable entry** — turn the terminal entry off in the sidebar-entry settings if you do not need it
+- **On-demand dependencies** — the panel guides the optional PTY install on first use and reports failures explicitly
+
+### 7.2 External Task Open API & Inbox
+
+Let CI, scripts or other systems hand tasks directly to AI Helper, which runs them in a session and writes results back.
+
+- **Open API** (`agent/src/openapi/`): `/open/v1` offers submit / detail / list / cancel / capability probing; tasks are file-backed, pending tasks expire in 7 days, terminal states are kept 7 days, and each key may hold at most 50 pending tasks
+- **Identity and keys**: an install-level `identityId` distinguishes multiple devices sharing one extension ID; keys are bound to an identity and can be revoked
+- **Callbacks**: HMAC-SHA256 signatures, exponential-backoff retries and SSRF protection; the **query endpoint is authoritative**, callbacks are notifications only
+- **Inbox** (`external-tasks-panel.js`): 30-second polling, search / sort / filter, sync-now and a badge; run a task manually (new or current session, optional model provider), reject it, and the result is written back automatically
+- **Notifications and retries**: desktop notifications have their own switch, and failed / expired external tasks can be retried manually
+- **CLI**: `ai-helper-agent task submit / list / get / wait / cancel`
+- **Pairing window**: to add a device to an already-paired Agent, open a 5-minute pairing window from the settings page (code auto-filled, with a countdown); it is reclaimed on expiry, successful pairing or manual close. `paircode --open [minutes] / --close` does the same on the CLI
+
+### 7.3 Project-Level Assets & Project Prompts
+
+Skills, commands and rules that only apply to one project live in that project's directory and load per working directory.
+
+- **`.ai-helper` project directory**: holds project prompts, rules, preset commands and skill templates, loaded per session working directory
+- **Unified naming**: the former "project preset commands" are now called **project prompts** consistently across UI and docs
+- **Project commit rules**: `commit-message.md` in the project decides AI-generated commit message style
+- **Zip skill import**: import a project skill from a local Zip; duplicate detection checks directories, so existing assets are never silently overwritten
+
+### 7.4 Web Search (`web_search`)
+
+- Returns title, URL and snippet, treated as **untrusted external content**
+- Providers: Tavily / Brave / Serper / SerpAPI / Bocha / Zhipu / DeepSeek / SearXNG or a custom endpoint; each provider's API key is stored separately, so switching back and forth never loses a key
+- **Availability gating**: the tool is absent until a provider is configured, and the sidebar and tool layer agree on that gate
+
+## 8. Interaction Efficiency & Tool Governance
+
+### 8.1 Selection Enhancements
+
+- **Add to chat** — append the selection to the current conversation as context for the next turn
+- **One-turn model / agent override** — use a different model or agent for a single turn without changing the session defaults
+- **Menu layout** — custom Q&A and add-to-chat buttons stay pinned at the bottom while the command list scrolls; the file picker drops its own search box and filters with the input keyword
+- **Custom Q&A overlay** — multi-turn history, image editing passthrough, lightweight step notices, and a **per-turn token usage** label; context is trimmed to the model budget and historical images are not resent
+- **Saved Q&A** — selection Q&A can be stored in the "Custom Q&A" tab of the collection panel with summaries and cascading cleanup
+- **Can be turned off entirely** — the options page can disable selection features for users who do not want them
+
+### 8.2 Voice Reading & Follow-up Suggestions
+
+- **Voice reading** (`message-speech.js`): Web Speech API based, available from both the message toolbar and the full-screen header; long text is split into chunks, playback stops when switching sessions, and the header collapses to icons when narrow
+- **Follow-up suggestions** (`followup-generator.js`): 2–3 clickable follow-ups after each answer, either sent directly or dropped into the input box; a "shuffle" action regenerates them, results persist with the message, and the feature can be disabled (it costs one extra lightweight model call)
+
+### 8.3 Floating Panels & Double-Click Full Screen
+
+- **Float and resize**: workspace, favorites, search, todo, schedule and terminal panels can detach into floating windows with a draggable title bar and bottom-right resize; returning to embedded mode resets the float styles
+- **Double-click the title bar** on schedule, bookmark, terminal and other panels to toggle full screen
+- **No focus stealing**: after a panel detaches into its own window, tool actions no longer treat the extension page as the active tab and pull the window forward
+
+### 8.4 Input Queue (Interject / Sequential / Merge)
+
+- **Two modes** per entry: **interject** (can be carried into the round after the current one finishes) and **sequential** (acts as a barrier until the previous round fully ends)
+- **Multi-select merge**: two or more queued messages can be merged into one with their attachments; entries already executing are excluded and explained
+- **Ordering**: drag to reorder; state is persisted synchronously, so a crash loses at most the wording being edited
+
+### 8.5 Tool Governance & Usage Stats
+
+- **Action-level parallelism**: read-only actions (e.g. `manage_storage` `get`) run in parallel while writes within the same tool stay serialized
+- **Unified error result protocol**: `makeErrorResult` normalizes errors with codes and retryability so the model can retry or change course
+- **Usage stats panel**: call frequency, success rate and average duration per tool
+- **No layout jumping on consecutive calls**: the existing tool card / group title is reused for "thinking / streaming" instead of inserting a dedicated row
 
 ### File Recycle Bin
 

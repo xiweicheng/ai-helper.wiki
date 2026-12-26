@@ -78,7 +78,8 @@ npm start
 | `ai-helper-agent stop` | Stop the running Agent |
 | `ai-helper-agent restart` / `restart -b` | Restart the service |
 | `ai-helper-agent status` | View run status |
-| `ai-helper-agent paircode` | View the pairing code |
+| `ai-helper-agent paircode` | View the pairing code (`--open [minutes]` opens a pairing window / `--close` closes it / `--json` prints JSON) |
+| `ai-helper-agent task submit / list / get / wait / cancel` | CLI entry points for the external-task open API |
 | `ai-helper-agent config` | View the current configuration |
 | `ai-helper-agent rag status` / `rag install` | Check RAG dependency availability / one-click install |
 | `ai-helper-agent asr status` / `asr install` | Check speech-recognition deps / one-click install |
@@ -227,6 +228,7 @@ Config file path: `~/.ai-helper-agent/config.json`
 | Method | Path | Description |
 | --- | --- | --- |
 | POST | `/api/pair` | Pairing authentication |
+| GET / POST / DELETE | `/api/pair/window` | Read / open (5 minutes) / close the pairing window; no auth from loopback, a paired token is required remotely |
 | GET | `/api/status` | Health check (version, platform info, search-tool availability) |
 | POST | `/api/shutdown` | Shut the Agent down (no auth from loopback, Bearer token required from any remote origin) |
 
@@ -261,6 +263,36 @@ Config file path: `~/.ai-helper-agent/config.json`
 | POST | `/api/agent/update` | Update the Agent online |
 | POST | `/api/trash/restore` | Restore a file from the recycle bin |
 | GET | `/api/trash/list` | Recycle bin list |
+
+### Interactive terminal (`/api/terminal/*`)
+
+Unlike the one-shot `/api/exec`, a terminal session is a long-lived shell supporting stdin, TUIs and resize events; when the PTY dependency is missing the API returns 503 and installs it in the background without affecting other features.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/terminal/sessions` | List terminal sessions |
+| POST | `/api/terminal/sessions` | Create a session (`cwd` / `cols` / `rows`); returns the WebSocket URL `ws://host:port/ws/terminal/{termId}` |
+| POST | `/api/terminal/deps/install` | Install the PTY dependency (idempotent; returns `alreadyRunning` while installing) |
+| GET | `/api/terminal/deps/install/status` | Poll install progress |
+
+> The session `cwd` goes through the same working-directory sandbox check and is rejected with 403 when outside it.
+
+### External task open API (`/open/v1` and `/api/ext/*`)
+
+`/open/v1` serves third-party systems and authenticates with an API key (`Authorization: Bearer aih_live_...`); `/api/ext/*` serves the extension and uses the pairing token.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/open/v1/capabilities` | Capability probe (including the authoritative query method) |
+| POST | `/open/v1/tasks` | Submit a task (title / content / callback URL, etc.) |
+| GET | `/open/v1/tasks` | List tasks |
+| GET | `/open/v1/tasks/{id}` | Task detail (**authoritative state**) |
+| POST | `/open/v1/tasks/{id}/cancel` | Cancel a task |
+| GET | `/api/ext/identity` | Extension reads its install identity, keys and global policy |
+| GET | `/api/ext/external-tasks` | Extension inbox poll (every 30 seconds) |
+| GET / POST / DELETE | `/api/ext/openapi/keys` / `/api/ext/openapi/keys/{id}` | List / create (plaintext returned once) / revoke API keys |
+
+> Callbacks carry HMAC-SHA256 signatures, exponential-backoff retries and SSRF protection; callbacks are notifications only — state comes from `GET /open/v1/tasks/{id}`. Pending tasks expire in 7 days, terminal states are kept 7 days, and each key may hold at most 50 pending tasks.
 
 ### Long-term memory (`/api/memory/*`)
 

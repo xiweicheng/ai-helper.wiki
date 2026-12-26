@@ -154,6 +154,11 @@ ai-helper/
 │   │   ├── trash.js                     # File recycle bin (soft delete + 7-day cleanup)
 │   │   ├── skill/                       # Skill system
 │   │   ├── mcp/                         # MCP protocol support
+│   │   ├── project/                     # Project-level assets (.ai-helper: prompts / rules / skills)
+│   │   ├── terminal/                    # Interactive terminal (PTY sessions and dependency install)
+│   │   ├── openapi/                     # External task open API (/open/v1, /api/ext, callbacks, task store)
+│   │   ├── git.js / dir-browse.js       # Git repo capabilities / directory browsing
+│   │   ├── redact.js                    # Log sensitive-data redaction
 │   │   └── asr/                         # Speech recognition (local STT)
 │   │       ├── routes.js                # /api/asr/* HTTP endpoints
 │   │       ├── session.js               # WebSocket session (/ws/asr/:sessionId)
@@ -189,6 +194,7 @@ ai-helper/
 │   │   ├── agent-dispatcher.js          # Agent subtask dispatcher
 │   │   ├── stream-controller.js         # Streaming response controller (SSE + DeepSeek thinking)
 │   │   ├── token-recorder.js            # Token usage stats recorder
+│   │   ├── activity-store.js            # Tool usage stats (calls / success rate / average duration)
 │   │   ├── scheduler.js                 # Scheduled-task scheduling engine
 │   │   ├── notifier.js                  # Desktop notification hub (task / schedule / interaction)
 │   │   ├── panel-visibility.js          # Initiating-panel visibility check (notification gating)
@@ -217,6 +223,14 @@ ai-helper/
 │   │   ├── voice-input.js / voice-capture-worklet.js  # voice input: recording, WS streaming, draft insertion
 │   │   ├── bookmark-manager.js / bookmark-panel.js / search-panel.js
 │   │   ├── schedule-panel.js / context-indicator.js / completion-feedback.js
+│   │   ├── terminal-panel.js / terminal-client.js        # interactive terminal (xterm + WS)
+│   │   ├── external-tasks-panel.js                       # external task inbox
+│   │   ├── session-switcher.js / session-find.js / session-artifacts-panel.js
+│   │   ├── queue-panel.js / queue-store.js / queue-runner.js  # input queue (interject / sequential / merge)
+│   │   ├── followup-generator.js / followup-suggestions.js / message-speech.js
+│   │   ├── todo-manager.js / todo-panel.js / todo-stats*.js
+│   │   ├── git-panel.js / commit-message-generator.js / commit-prompt-store.js
+│   │   ├── panel-float.js / usage-tips.js / version-info.js
 │   │   └── state.js                     # Global state management (Proxy dual-export mode)
 │   ├── options/                         # Extension options page (config layer)
 │   │   ├── index.js / config-manager.js / config-io.js

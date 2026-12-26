@@ -69,6 +69,29 @@ Save multiple **provider configuration profiles**; each profile independently re
 ### System Prompt
 
 - **System Prompt**: define the AI assistant's behavior and role (optional; leave empty for the default), with a one-click "Reset to default" button.
+- **AI writer**: let the model draft a system prompt for the assistant's role, then refine it; nothing takes effect until you click "Apply to input".
+
+### Web Search (WebSearch)
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| **Enable web search** | off | When off, `web_search` is absent from the tool list and tool configuration; turn it on and pick a provider, then tick the tool in tool configuration |
+| **Search provider** | none | Tavily / Brave / Serper / SerpAPI / Bocha / Zhipu / DeepSeek / SearXNG / custom endpoint; each provider's API key is stored separately and never lost when switching |
+| **Search endpoint** | — | The SearXNG instance URL, or your own endpoint for a custom provider. Local / intranet addresses need intranet access enabled and whitelisted on the Reasoning tab first |
+| **API Key** | — | Required or optional depending on the provider; the UI marks which |
+| **Custom request parameters** | — | Method, query parameter name, result-count parameter name, result array path, auth header name and prefix; blank values fall back to auto-detection |
+
+> Query terms are sent to the selected search service, and results are handed to the model as **untrusted external content** — never executed as instructions.
+
+### Follow-up Suggestions
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| **Generate follow-up suggestions after each answer** | on | Produces 2–3 suggestions you can send directly or drop into the input box; costs one extra lightweight model call |
+
+### Sidebar Entries
+
+Ticked entries appear on the right rail of the side panel; untick to hide: workspace, favorites, message TOC, search, todo, schedule, external tasks, terminal.
 
 ### Completion Feedback & Desktop Notifications
 
@@ -79,6 +102,7 @@ Save multiple **provider configuration profiles**; each profile independently re
 | **Desktop notification on task completion / failure** | on | Shown only when the side panel is not visible; success notifications auto-dismiss, failures stay until manually closed; click to open the side panel |
 | **Desktop notification on scheduled-task completion / failure** | on | Scheduled tasks run in the background with no other alert channel, so they always pop up when the switch is on |
 | **Remind me when the AI needs confirmation or clarification** | on | A desktop reminder pops up while the reasoning loop is waiting on your action; no interruption while the side panel is visible; click to open the side panel |
+| **Desktop notification when an external task arrives, finishes or fails** | on | Third-party tasks arriving, finishing or failing; controlled separately from the task-completion notification |
 
 ### Message Timestamp
 
@@ -147,7 +171,7 @@ Manage the floating toolbar that appears when selecting text on a web page:
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| **Toolbar master switch** | on | Globally enable / disable the selection toolbar |
+| **Toolbar master switch** | on | Globally enable / disable the selection toolbar, including the selection Q&A overlay (v2.11 supports turning selection features off entirely) |
 | **Icon-compact mode** | off | Show icons only, no text |
 | **Tool list** | 5 built-in | Built-in: AI Search / Explain / Translate / Summarize / Copy; supports **drag-to-reorder** and prompt editing |
 | **Add custom tool** | — | Custom tool name (≤10 chars) + system prompt, e.g. "polish, rewrite, code review" |
@@ -162,6 +186,7 @@ Connect to an Agent service for file read/write, system command execution, conve
 - **Paired Agents**: manage multiple paired Agents, one-click connect / switch
 - **Current active Agent**: shows connection status and working directory; expandable details
 - **Add new Agent**: name (auto-fetched if empty), address (default `http://127.0.0.1:18910`), **6-digit pairing code** (shown in the Agent terminal window)
+- **Generate pairing code (5 minutes)**: adds a device to an already-paired Agent by explicitly opening a 5-minute pairing window — the code is filled in automatically with a countdown and is reclaimed on expiry, successful pairing or manual close
 
 > See **[Agent Service](Agent-Service-EN)** for details.
 
@@ -286,7 +311,9 @@ Requires a **connected agent**. On an agent too old to expose `manage` the panel
 | `Ctrl/Cmd+T` | Open / close tool configuration | Win / Mac |
 | `Alt+/` | Open the shortcut panel | Win / Mac |
 | `Alt+N` | New session | Win / Mac |
-| `Alt+W` | Close current session | Win / Mac |
+| `Alt+W` | Open the session switcher (Alt+Tab style; hold to cycle) | Win / Mac |
+| `Alt+Q` | Close current session | Win / Mac |
+| `Alt+Shift+F` | Find in current session (highlight / count / jump) | Win / Mac |
 | `Alt+E` | Edit the most recent user message | Win / Mac |
 | `Enter` | Send message | Win / Mac |
 | `Shift+Enter` | New line | Win / Mac |

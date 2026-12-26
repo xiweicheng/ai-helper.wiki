@@ -35,8 +35,8 @@ Save multiple config profiles (endpoint / key / model list), then in the side pa
 **Q: How do I enable image recognition?**
 In the options page "**Image Recognition**" tab, enable the global switch; you can optionally configure a separate Vision API Base / Key / Model (if not set, the main config is reused).
 
-**Q: Do the 46 tools consume a lot of tokens?**
-Repeated tool calls inside one reasoning run hit the **result cache** instead of consuming tokens again, and the token budget is computed from the model context window, backed by three-level pressure monitoring and threshold-based batch compaction — none of that needs configuration. Optional **tool pre-selection** uses one lightweight API call to narrow the 46 built-in tools down to 5–10 relevant ones; it has been removed from the settings page and ships disabled, so enable it by importing `enableToolPreselect: true`.
+**Q: Do the 48 tools consume a lot of tokens?**
+Repeated tool calls inside one reasoning run hit the **result cache** instead of consuming tokens again, and the token budget is computed from the model context window, backed by three-level pressure monitoring and threshold-based batch compaction — none of that needs configuration. Optional **tool pre-selection** uses one lightweight API call to narrow the 48 built-in tools down to 5–10 relevant ones; it has been removed from the settings page and ships disabled, so enable it by importing `enableToolPreselect: true`.
 
 **Q: Does the reflection system slow things down?**
 Reflection is **off by default** (master switch). When enabled, it decides whether to revise / re-run based on thresholds, which adds extra calls but improves answer quality. You can enable only post-reflection if you like.
@@ -74,6 +74,21 @@ When the side panel that started the task isn't visible (e.g. you're browsing ot
 
 **Q: Which voice "recognition pacing" should I pick?**
 Options → Voice → Recognition pacing has three modes: **Instant** only shows the streaming draft (fastest), **Balanced** refines each sentence while you speak (default), and **Precise** emits text when a sentence ends. All three re-transcribe the clip when you release the key to add punctuation and normalize numbers, and sentences you edited by hand are locked so refinement never overwrites them.
+
+**Q: The sidebar terminal will not open / reports a missing dependency?**
+The terminal needs a connected Agent plus the optional PTY dependency; the panel links to the install. Reopen the panel once installed, and after an Agent restart the terminal reconnects with backoff on its own.
+
+**Q: How can another system submit tasks to AI Helper?**
+Use the Agent's open API `/open/v1` (or CLI `ai-helper-agent task submit ...`). The extension's external-task inbox receives them and can run them manually or automatically, with results returned via callbacks and the query endpoint. Keys are bound to the install identity and can be revoked; failed or expired tasks can be retried from the inbox.
+
+**Q: Why did the selection toolbar stop appearing?**
+Selection features can be switched off on the options page (since v2.11). If you only dislike the toolbar popping up on every selection, keep the feature but turn off auto-popup; to stop using it entirely, turn selection off.
+
+**Q: Where is the read-aloud button for answers?**
+Each answer's bottom toolbar and the full-screen reader header have a speaker button — click to start and click again to stop. Switching sessions stops playback, and long answers are read in chunks.
+
+**Q: Do follow-up suggestions cost extra?**
+Yes, one lightweight model call. Turn off "Generate follow-up suggestions" in the options page if you do not want it; when enabled you can shuffle them for a different set.
 
 ---
 

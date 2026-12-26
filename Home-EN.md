@@ -10,7 +10,7 @@ Not just chat — it really clicks, fills forms, drags, uploads files, runs term
 
 [![Microsoft Edge](https://img.shields.io/badge/Microsoft_Edge-Addon_Store-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/xiweicheng/ai-helper/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.10.0-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
+[![Version](https://img.shields.io/badge/Version-2.11.18-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
 
 </div>
 
@@ -27,9 +27,9 @@ This Wiki is the project's English documentation center, covering everything fro
 | Page | Description |
 | --- | --- |
 | **[Installation & Quick Start](Quick-Start-EN)** | Three installation methods, opening the side panel, configuring the API Key, and running your first task in 30 seconds |
-| **[Core Features](Core-Features-EN)** | Detailed guide to 40 capabilities: auto form-filling, one-click summarization, scheduled tasks, knowledge-base Q&A, a sidebar todo list, goal mode, Git source control, a session recycle bin, and more |
+| **[Core Features](Core-Features-EN)** | Detailed guide to 49 capabilities: auto form-filling, one-click summarization, scheduled tasks, knowledge-base Q&A, a sidebar todo list, goal mode, Git source control, a session recycle bin, a sidebar terminal, external tasks, and more |
 | **[Voice Input (Local STT)](Voice-Input-Local-STT-EN)** | Speak instead of typing: three-part enablement, model packs, `Alt+V` and draft rules, privacy and resource usage |
-| **[Built-in Tools Reference](Built-in-Tools-EN)** | Quick reference for 46 built-in tools by category: page operations, form input, file read/write, terminal commands, MCP extensions |
+| **[Built-in Tools Reference](Built-in-Tools-EN)** | Quick reference for 48 built-in tools by category: page operations, form input, file read/write, terminal commands, web search, MCP extensions |
 | **[Agent Service](Agent-Service-EN)** | Installing and pairing the local Agent, security mechanisms (three-tier security + recycle bin), knowledge-base RAG, and the API |
 | **[Configuration](Configuration-EN)** | All configuration items: basic settings, image recognition, ReAct, reflection, chat, and keyboard shortcuts |
 | **[Architecture Overview](Architecture-EN)** | Five-layer architecture, core data flow, project structure, tech stack, and state-management design |
@@ -43,7 +43,13 @@ This Wiki is the project's English documentation center, covering everything fro
 - **Built-in knowledge base (RAG)** — Import your own documents; hybrid vector + keyword retrieval with clickable citation sources in answers.
 - **Any provider, switch in two clicks** — Save multiple OpenAI-compatible profiles; pick the provider then the model in the side panel and switch instantly.
 - **Quality guaranteed** — Three-tier reflection + 7-dimension scoring; auto-revise or re-run when below threshold.
-- **Fewer tokens** — Tool result caching plus token-budget management keep the 46 tools from bloating every request (tool pre-selection ships disabled and can be enabled on demand).
+- **Fewer tokens** — Tool result caching plus token-budget management keep the 48 tools from bloating every request (tool pre-selection ships disabled and can be enabled on demand).
+- **A real terminal in the sidebar** — An interactive shell on a real PTY with tabs, context menu and auto-reconnect.
+- **Tasks can come from outside** — An open API plus a task inbox: CI, scripts or other systems submit tasks, the extension runs them and writes results back, with desktop notifications and retries.
+- **Projects stay separate** — A `.ai-helper` project asset directory holds that project's skills, commands, rules and commit-message rules, loaded per session working directory.
+- **Search the web when needed** — Built-in `web_search` with several providers or a custom endpoint, results treated as untrusted external content.
+- **Selection Q&A that keeps going** — Multi-turn history, image editing and per-turn token usage in the overlay; answers can be saved to a collection, and the whole feature can be turned off.
+- **Answers you can listen to** — Voice reading with play / pause / resume, plus clickable follow-up suggestions with a shuffle action.
 - **Multi-assistant collaboration** — Each assistant has its own system prompt and toolset, with subtask dispatch for parallel execution.
 - **Never miss an unfinished task** — desktop notifications when a task completes or fails, when a scheduled task finishes, and when the AI is waiting for your confirmation or clarification; one click jumps back to the side panel.
 - **Full data autonomy** — Open-source MIT; indexes and configuration can all be stored locally.

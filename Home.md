@@ -8,7 +8,7 @@
 
 [![Microsoft Edge](https://img.shields.io/badge/Microsoft_Edge-%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97-0078D7?logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/detail/ai-helper-%E7%BD%91%E9%A1%B5%E6%99%BA%E8%83%BD%E5%8A%A9%E6%89%8B/kabhmgfbkhpbfhhnokaafhkdbckeipcl)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/xiweicheng/ai-helper/blob/main/LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.10.0-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
+[![Version](https://img.shields.io/badge/Version-2.11.18-blue.svg)](https://github.com/xiweicheng/ai-helper/releases)
 
 </div>
 
@@ -25,9 +25,9 @@
 | 页面 | 内容简介 |
 | --- | --- |
 | **[安装与快速开始](Quick-Start)** | 三种安装方式、打开侧边栏、配置 API Key、30 秒跑通第一个任务 |
-| **[核心功能](Core-Features)** | 自动填表、一键总结、定时任务、知识库问答、侧边栏待办、目标模式、Git 源代码管理、会话回收站等 40 项能力详解 |
+| **[核心功能](Core-Features)** | 自动填表、一键总结、定时任务、知识库问答、侧边栏待办、目标模式、Git 源代码管理、会话回收站、侧边栏终端、外部任务等 49 项能力详解 |
 | **[语音输入（本地 STT）](Voice-Input-Local-STT)** | 用说的代替打字：三段式启用、模型包准备、`Alt+V` 与草稿规则、隐私与资源占用 |
-| **[内建工具参考](Built-in-Tools)** | 46 内建工具分类速查：页面操作、表单输入、文件读写、终端命令、MCP 扩展 |
+| **[内建工具参考](Built-in-Tools)** | 48 内建工具分类速查：页面操作、表单输入、文件读写、终端命令、联网搜索、MCP 扩展 |
 | **[代理服务](Agent-Service)** | 本地 Agent 的安装、配对、安全机制（三级安全 + 回收站）、知识库 RAG 与 API |
 | **[配置说明](Configuration)** | 基础设置、图片识别、ReAct、反思、对话、快捷键等全部配置项 |
 | **[架构总览](Architecture)** | 五层架构、核心数据流、项目结构、技术栈与状态管理设计 |
@@ -41,7 +41,13 @@
 - **内置知识库（RAG）** —— 导入自有文档，向量 + 关键词混合检索，回答附带可点击的引用来源。
 - **任意厂商，两下切换** —— 保存多套 OpenAI 兼容配置，侧边栏先选厂商再选模型，随切随用。
 - **质量有保障** —— 三级反思 + 7 维度评分，未达标自动修订或重跑。
-- **Token 更省** —— 工具结果缓存 + Token 预算管理，46 个工具也不会撑爆每一次请求（工具预筛选默认关闭，可按需开启）。
+- **Token 更省** —— 工具结果缓存 + Token 预算管理，48 个工具也不会撑爆每一次请求（工具预筛选默认关闭，可按需开启）。
+- **侧边栏里就有终端** —— 真 PTY 的交互式 shell，多标签、右键菜单、掉线自动重连，不必切到编辑器终端。
+- **任务可以从外部投进来** —— 开放 API + 任务收件箱：CI、脚本或其它系统提交任务，扩展执行后把结果回调写回，有桌面通知与失败重试。
+- **项目之间互不串味** —— 项目级资产目录 `.ai-helper` 放该项目的技能、指令、规则与提交信息规范，按会话工作目录隔离加载。
+- **需要最新信息就联网搜** —— 内置 `web_search`，支持多家搜索供应商与自定义接口，结果按不可信外部内容处理。
+- **划词问答能聊下去** —— 划词浮层支持多轮历史、图片编辑、单轮 Token 消耗，问答可存进收纳箱，整项功能也能一键关掉。
+- **回答能读出来、还能接着问** —— AI 回答支持语音朗读（播放 / 暂停 / 继续），答完给出可点的推荐追问，也能「换一批」。
 - **多助手协作** —— 每个助手独立系统提示词与工具集，支持子任务分派并行执行。
 - **一句话交代完就撒手** —— 点亮输入区 🎯 进入目标模式：这一轮变成会话目标，每次「做完了」都先过独立评估，没达成自动带着纠正继续跑；轮数与时间都有上限，敏感操作放行明示且一点即撤。
 - **顺手记下待办** —— 右侧轨道第 6 个入口就是待办清单，双 Tab、优先级、外链、拖拽排序、导入导出与完成率统计都在，还能一键转成提问。

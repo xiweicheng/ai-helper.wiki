@@ -130,6 +130,11 @@ ai-helper/
 │   │   ├── trash.js                     # 文件回收站（软删除 + 7 天清理）
 │   │   ├── skill/                       # Skill 系统
 │   │   ├── mcp/                         # MCP 协议支持
+│   │   ├── project/                     # 项目级资产（.ai-helper：项目提示词 / 规则 / 技能）
+│   │   ├── terminal/                   # 交互式终端（PTY 会话与依赖安装）
+│   │   ├── openapi/                     # 外部任务开放接口（/open/v1、/api/ext、回调与任务存储）
+│   │   ├── git.js / dir-browse.js       # Git 仓库能力 / 目录浏览
+│   │   ├── redact.js                    # 日志敏感信息脱敏
 │   │   └── asr/                         # 语音识别（本地 STT）
 │   │       ├── routes.js                # /api/asr/* HTTP 端点
 │   │       ├── session.js               # WebSocket 会话（/ws/asr/:sessionId）
@@ -165,6 +170,7 @@ ai-helper/
 │   │   ├── agent-dispatcher.js          # Agent 子任务分发器
 │   │   ├── stream-controller.js         # 流式响应控制器（SSE + DeepSeek thinking）
 │   │   ├── token-recorder.js            # Token 使用统计记录器
+│   │   ├── activity-store.js            # 工具使用统计（调用频率 / 成功率 / 平均耗时）
 │   │   ├── scheduler.js                 # 定时任务调度引擎
 │   │   ├── notifier.js                  # 桌面通知中心（完成 / 定时任务 / 交互提醒）
 │   │   ├── panel-visibility.js          # 发起实例可见性判定（通知防打扰）
@@ -193,6 +199,14 @@ ai-helper/
 │   │   ├── voice-input.js / voice-capture-worklet.js  # 语音输入：录音、WS 流式、草稿插入
 │   │   ├── bookmark-manager.js / bookmark-panel.js / search-panel.js
 │   │   ├── schedule-panel.js / context-indicator.js / completion-feedback.js
+│   │   ├── terminal-panel.js / terminal-client.js        # 交互式终端（xterm + WS）
+│   │   ├── external-tasks-panel.js                       # 外部任务收件箱
+│   │   ├── session-switcher.js / session-find.js / session-artifacts-panel.js
+│   │   ├── queue-panel.js / queue-store.js / queue-runner.js  # 输入队列（插队 / 顺序 / 合并）
+│   │   ├── followup-generator.js / followup-suggestions.js / message-speech.js
+│   │   ├── todo-manager.js / todo-panel.js / todo-stats*.js
+│   │   ├── git-panel.js / commit-message-generator.js / commit-prompt-store.js
+│   │   ├── panel-float.js / usage-tips.js / version-info.js
 │   │   └── state.js                     # 全局状态管理（Proxy 双导出模式）
 │   ├── options/                         # 扩展选项页（配置层）
 │   │   ├── index.js / config-manager.js / config-io.js

@@ -76,7 +76,8 @@ npm start
 | `ai-helper-agent stop` | 停止运行中的 Agent |
 | `ai-helper-agent restart` / `restart -b` | 重启服务 |
 | `ai-helper-agent status` | 查看运行状态 |
-| `ai-helper-agent paircode` | 查看配对码 |
+| `ai-helper-agent paircode` | 查看配对码（`--open [分钟]` 显式开启配对窗口 / `--close` 关闭 / `--json` 输出 JSON） |
+| `ai-helper-agent task submit / list / get / wait / cancel` | 外部任务开放接口的命令行入口（提交 / 列表 / 详情 / 等待 / 撤销） |
 | `ai-helper-agent config` | 查看当前配置 |
 | `ai-helper-agent rag status` / `rag install` | 检测 RAG 依赖可用性 / 一键安装 RAG 依赖 |
 | `ai-helper-agent asr status` / `asr install` | 检测语音识别依赖可用性 / 一键安装语音识别依赖 |
@@ -226,6 +227,7 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | POST | `/api/pair` | 配对认证 |
+| GET / POST / DELETE | `/api/pair/window` | 读取 / 开启（5 分钟）/ 关闭配对窗口；本机来源免认证，远程来源需已配对 token |
 | GET | `/api/status` | 健康检查（版本号、平台信息、搜索工具可用性） |
 | POST | `/api/shutdown` | 关闭代理服务（本机来源免认证；远程来源必须带 Bearer Token） |
 
@@ -260,6 +262,36 @@ Agent 通过 PID 文件（`~/.ai-helper-agent/agent.pid`）管理进程生命周
 | POST | `/api/agent/update` | 在线更新 Agent |
 | POST | `/api/trash/restore` | 从回收站恢复文件 |
 | GET | `/api/trash/list` | 回收站列表 |
+
+### 交互式终端（`/api/terminal/*`）
+
+与一次性命令 `/api/exec` 不同，终端会话是常驻 shell，支持 stdin、TUI 与窗口尺寸变化；PTY 依赖缺失时回 503 并在后台自动安装，不影响其它功能。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/terminal/sessions` | 列出当前终端会话 |
+| POST | `/api/terminal/sessions` | 创建终端会话（`cwd` / `cols` / `rows`），返回 WebSocket 地址 `ws://host:port/ws/terminal/{termId}` |
+| POST | `/api/terminal/deps/install` | 安装 PTY 依赖（幂等，已在安装中返回 `alreadyRunning`） |
+| GET | `/api/terminal/deps/install/status` | 轮询安装进度 |
+
+> 终端创建会话的 `cwd` 同样经过工作目录沙箱校验，越界直接 403。
+
+### 外部任务开放接口（`/open/v1` 与 `/api/ext/*`）
+
+`/open/v1` 面向第三方系统，用 API 密钥（`Authorization: Bearer aih_live_...`）鉴权；`/api/ext/*` 面向插件端，沿用配对 token。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/open/v1/capabilities` | 探测能力（含权威查询方式说明） |
+| POST | `/open/v1/tasks` | 提交任务（标题 / 内容 / 回调地址等） |
+| GET | `/open/v1/tasks` | 任务列表 |
+| GET | `/open/v1/tasks/{id}` | 任务详情（**权威状态来源**） |
+| POST | `/open/v1/tasks/{id}/cancel` | 撤销任务 |
+| GET | `/api/ext/identity` | 插件端读取安装身份、密钥列表与全局策略 |
+| GET | `/api/ext/external-tasks` | 插件端拉取收件箱任务（30 秒轮询） |
+| GET / POST / DELETE | `/api/ext/openapi/keys` / `/api/ext/openapi/keys/{id}` | 查询 / 创建（明文只返回一次）/ 吊销 API 密钥 |
+
+> 回调带 HMAC-SHA256 签名、指数退避重试与 SSRF 防护；回调只是通知，状态以 `GET /open/v1/tasks/{id}` 为准。待处理任务 7 天过期，终态保留 7 天，单 Key 待处理上限 50。
 
 ### 长期记忆（`/api/memory/*`）
 
